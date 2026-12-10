@@ -249,9 +249,52 @@ def check_f1() -> None:
             win = bfs_wins(adj, 2, monotone=False)
             assert win == (b > a), f"F1(3;{a},{b}): BFS={win}, expected {b > a}"
 
+    # 3e. Vertex-deletion criticality check on F1(3; M, M) for M = 0, 1, 2
+    for M in (0, 1, 2):
+        adj = build_f1(3, M, M)
+        n = len(adj)
+        assert not bfs_wins(adj, 2, monotone=False)
+        for v_del in range(n):
+            keep = [u for u in range(n) if u != v_del]
+            idx = {u: i for i, u in enumerate(keep)}
+            sub_adj = [0] * len(keep)
+            for u in keep:
+                for v in keep:
+                    if adj[u] & (1 << v):
+                        sub_adj[idx[u]] |= 1 << idx[v]
+            assert bfs_wins(sub_adj, 2, monotone=False), (
+                f"F1(3;{M},{M}) \\ {{{v_del}}} unexpectedly lost"
+            )
+
+    # 3f. Exact clique number omega(F1(w; a, b)) == w check (Bron-Kerbosch)
+    def max_clique_size(adj_list: list[int]) -> int:
+        best = 0
+        def bk(cnt: int, cand: int) -> None:
+            nonlocal best
+            if cand == 0:
+                if cnt > best:
+                    best = cnt
+                return
+            if cnt + cand.bit_count() <= best:
+                return
+            p = cand
+            while p:
+                lsb = p & -p
+                v = lsb.bit_length() - 1
+                bk(cnt + 1, cand & adj_list[v])
+                cand ^= lsb
+                p ^= lsb
+        bk(0, (1 << len(adj_list)) - 1)
+        return best
+
+    for w in (3, 4, 5):
+        for a in (0, 1, 2):
+            for b in (0, 1, 2):
+                assert max_clique_size(build_f1(w, a, b)) == w
+
     print(
         f"[PASS 3/5] F1 unit-interval ({embed_cnt}), palindromic strategy ({strat_cnt}), "
-        f"3-clause invariant (w=3..5), and exact BFS phase transition (a,b<=3)"
+        f"3-clause invariant (w=3..5), exact BFS phase transition (a,b<=3), criticality (M<=2), & omega==w"
     )
 
 
