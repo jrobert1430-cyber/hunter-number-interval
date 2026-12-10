@@ -1,0 +1,20 @@
+{
+  "title": "Non-Monotone Hunter Number on Interval and Unit Interval Graphs: Exact Phase Transitions, Split Interval Graphs, and Universal Light-Cone Families",
+  "upload_type": "software",
+  "description": "Standalone Init-only Lean 4.36.0 proof and exact verifier establishing exact path-power phase transitions for non-monotone hunter number on interval and unit interval graphs, split interval characterizations, and universal light-cone families (advancing arXiv:2309.16533).",
+  "creators": [
+    {
+      "name": "Roberts, Josh",
+      "affiliation": "Independent Researcher",
+      "orcid": "0009-0005-6232-3934"
+    }
+  ],
+  "license": "MIT",
+  "keywords": [
+    "hunters and rabbit game",
+    "interval graphs",
+    "unit interval graphs",
+    "split graphs",
+    "Lean 4"
+  ]
+}
