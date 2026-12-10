@@ -1,0 +1,23 @@
+# Local C exploration probes and compiled binaries
+*.c
+analyze_interval
+find_invariant
+find_small_inv
+inspect_general
+inspect_mismatches
+inspect_p52
+list_crit_om3
+probe_blocks_om3
+probe_d4
+probe_exact_rule
+probe_families
+probe_interval
+probe_reach
+probe_unit_and_struct
+test_invariants
+test_pot_inv
+verify_f1_strat_and_inv
+verify_om3_unit_all
+verify_theorems_c
+__pycache__/
+*.olean

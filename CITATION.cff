@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+title: "Non-Monotone Hunter Number on Interval and Unit Interval Graphs: Exact Phase Transitions, Split Interval Graphs, and Universal Light-Cone Families"
+message: "If you use this formal proof or verification artifact, please cite it as below."
+type: software
+authors:
+  - family-names: "Robert"
+    given-names: "J."
+    alias: "jrobert1430-cyber"
+date-released: "2026-12-10"
+license: MIT
+keywords:
+  - hunters and rabbit game
+  - interval graphs
+  - unit interval graphs
+  - split graphs
+  - pursuit-evasion games
+  - lean 4
+  - formal verification
