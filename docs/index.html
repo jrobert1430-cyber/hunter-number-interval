@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Non-Monotone Hunter Number on Interval &amp; Unit Interval Graphs — Lean 4.36.0 Formalization</title>
+  <meta name="description" content="Standalone Lean 4.36.0 formalization (Init only, 0 sorry) and Python BFS verifier establishing sharp hunter-number phase transitions and ruling out finite forbidden (induced) subgraph characterizations on unit interval graphs for all ω ≥ 3.">
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --border: #1e293b;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --danger: #f87171;
+      --ok: #4ade80;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      line-height: 1.65;
+    }
+    main {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 40px 20px 80px;
+    }
+    .eyebrow {
+      color: var(--accent);
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    h1 {
+      font-size: clamp(1.6rem, 3.5vw, 2.3rem);
+      line-height: 1.2;
+      margin: 0 0 14px;
+      color: #f8fafc;
+    }
+    h2 {
+      font-size: 1.25rem;
+      margin: 36px 0 12px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+      color: #f8fafc;
+    }
+    p, li { color: var(--text); }
+    .lead {
+      font-size: 1.05rem;
+      color: #cbd5e1;
+      margin-bottom: 20px;
+    }
+    .callout {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+      padding: 18px 20px;
+      margin: 22px 0;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin: 22px 0;
+    }
+    .stat {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .stat .k { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .stat .v { font-size: 1.4rem; font-weight: 700; margin-top: 4px; color: #f8fafc; }
+    .stat .v.bad { color: var(--danger); }
+    .stat .v.good { color: var(--ok); }
+    .stat .s { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
+    figure {
+      margin: 26px 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    figure img { width: 100%; height: auto; display: block; border-radius: 8px; }
+    figcaption { font-size: 0.85rem; color: var(--muted); margin-top: 10px; padding: 0 4px; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0 24px;
+      font-size: 0.92rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    th { background: #172033; color: #cbd5e1; font-weight: 600; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    tr:last-child td { border-bottom: none; }
+    .pill-bad { color: var(--danger); font-weight: 600; }
+    .pill-good { color: var(--ok); font-weight: 600; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.88em;
+      background: #1e293b;
+      padding: 2px 6px;
+      border-radius: 5px;
+      color: #e2e8f0;
+    }
+    pre {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      overflow-x: auto;
+    }
+    pre code { background: none; padding: 0; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .links { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0 24px; }
+    .btn {
+      display: inline-block;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid #334155;
+    }
+    .btn:hover { background: #263449; text-decoration: none; }
+    footer {
+      margin-top: 48px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">Lean 4.36.0 Formalization &amp; Exact Combinatorial Game Thresholds</div>
+  <h1>Non-Monotone Hunter Number on Interval &amp; Unit Interval Graphs</h1>
+  <p class="lead">Standalone <code>Init</code>-only Lean 4 proof (<code>6,853</code> lines, zero <code>sorry</code>) and zero-dependency Python BFS verifier resolving sharp threshold and forbidden-subgraph questions for all clique numbers <code>ω ≥ 3</code>.</p>
+
+  <div class="links">
+    <a class="btn" href="https://github.com/jrobert1430-cyber/hunter-number-interval">GitHub Repository</a>
+    <a class="btn" href="https://github.com/jrobert1430-cyber/hunter-number-interval/blob/main/HunterNumberInterval.lean">HunterNumberInterval.lean</a>
+    <a class="btn" href="https://github.com/jrobert1430-cyber/hunter-number-interval/blob/main/verify.py">verify.py</a>
+    <a class="btn" href="https://arxiv.org/abs/2309.16533">arXiv:2309.16533</a>
+  </div>
+
+  <div class="callout">
+    <strong>Plain-English Bottom Line:</strong> On connected interval and unit interval graphs, the non-monotone hunter number always satisfies <code>h(G) ∈ {ω(G) − 1, ω(G)}</code>. Using zero-dependency Lean 4 proofs over exact mandatory-jump game semantics, we establish sharp phase transitions for all <code>ω ≥ 3</code>: path powers separate <code>h = ω − 1</code> from monotone <code>mh = ω</code> at <code>n = ω + 2</code>; split interval graphs always clear in 4 rounds with <code>|C| − 1</code> hunters; the unit-interval light-cone family <code>F₁(ω; a, b)</code> wins with <code>ω − 1</code> hunters if and only if <code>a &lt; b</code>; and the diagonal graphs <code>F₁(ω; M, M)</code> prove there is <strong>no finite forbidden (induced) subgraph characterization</strong> of <code>h(G) ≤ ω − 1</code>.
+  </div>
+
+  <div class="stats">
+    <div class="stat">
+      <div class="k">Path-Power Separation</div>
+      <div class="v good">h &lt; mh at ω + 2</div>
+      <div class="s">4-round win vs. 3-state monotone invariant</div>
+    </div>
+    <div class="stat">
+      <div class="k">Light-Cone Family F₁</div>
+      <div class="v good">Wins ⟺ a &lt; b</div>
+      <div class="s">All ω ≥ 3, a, b ∈ ℕ · (2a+2b+8) V-sweep</div>
+    </div>
+    <div class="stat">
+      <div class="k">Forbidden Subgraphs</div>
+      <div class="v bad">None Finite</div>
+      <div class="s">F₁(ω; M, M) loses · all m ≤ M subgraphs win</div>
+    </div>
+    <div class="stat">
+      <div class="k">Formal Trust Base</div>
+      <div class="v good">6,853 lines · 0 sorry</div>
+      <div class="s">Init only · 13 axiom checks · 5/5 verify.py</div>
+    </div>
+  </div>
+
+  <figure>
+    <img src="overview.svg" alt="Overview of Non-Monotone Hunter Number theorems on Interval and Unit Interval Graphs">
+    <figcaption><strong>Left:</strong> Exact phase transition for unit-interval path powers <code>P_n^(ω−1)</code>, separating non-monotone <code>h = ω − 1</code> from monotone <code>mh = ω</code> sharply at <code>n = ω + 2</code>. <strong>Center:</strong> Light-cone phase map for <code>F₁(ω; a, b) = P_a − P_(ω+2)^(ω−1) − P_b − K_ω</code> showing exact winnability <code>a &lt; b</code> and diagonal vertex-criticality at <code>a = b</code>. <strong>Right:</strong> Split interval 4-round Helly theorem, computational bridge oscillation <code>F₂(d₁, d₂)</code>, and formal verification trust base.</figcaption>
+  </figure>
+
+  <h2>1. Machine-Checked Theorems (<code>HunterNumberInterval.lean</code>)</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Theorem</th>
+        <th>Scope</th>
+        <th>Proof Mechanism</th>
+        <th>Lean Identifiers</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>1. Path-Power Phase Transition</strong></td>
+        <td>All <code>ω ≥ 3</code>, all <code>n ∈ ℕ</code></td>
+        <td>4-round <code>[S₁, S₂, S₂, S₁]</code> win (<code>n ≤ ω+2</code>); 5-state non-monotone invariant (<code>n ≥ ω+3</code>); 3-state monotone invariant (<code>n = ω+2</code>)</td>
+        <td><code>pathPower_phase_transition</code>, <code>pathPower_wins_le</code>, <code>pathPower_not_wins_ge</code>, <code>pathPower_not_monotoneWins</code></td>
+      </tr>
+      <tr>
+        <td><strong>2. Split Interval Graphs</strong></td>
+        <td>Interval graph, max clique <code>|C| ≥ 2</code>, independent complement</td>
+        <td>Helly pair <code>x, y ∈ C</code> with no common outside neighbor; universal 4-round strategy <code>[C\{x}, C\{y}, C\{y}, C\{x}]</code></td>
+        <td><code>split_interval_helly_pair</code>, <code>split_interval_wins_clique_sub_one</code></td>
+      </tr>
+      <tr>
+        <td><strong>3. Light-Cone Threshold <code>F₁(ω; a, b)</code></strong></td>
+        <td>All <code>ω ≥ 3</code>, all <code>a, b ∈ ℕ</code></td>
+        <td>Unit interval embed (<code>L = 2ω</code>); <code>(2a+2b+8)</code>-round palindromic V-sweep (<code>a &lt; b</code>); 3-clause (<code>a=0</code>) &amp; 3-state double-cover invariant (<code>a≥1</code>); subgraph monotonicity (<code>b ≤ a</code>)</td>
+        <td><code>F1_isUnitInterval</code>, <code>F1_wins_of_lt</code>, <code>F1_zero_not_wins</code>, <code>F1_diag_not_wins</code>, <code>F1_not_wins_of_ge</code>, <code>F1_wins_iff</code></td>
+      </tr>
+      <tr>
+        <td><strong>4. No Finite Forbidden Subgraphs</strong></td>
+        <td>Every fixed <code>ω ≥ 3</code>, every bound <code>M ∈ ℕ</code></td>
+        <td><code>F₁(ω; M, M)</code> is unit interval and loses for <code>ω − 1</code> hunters, while every subgraph on <code>m ≤ M</code> vertices wins</td>
+        <td><code>F1_no_finite_forbidden_induced</code></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>2. Computational &amp; Empirical Verification (<code>verify.py</code>)</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Check</th>
+        <th>Coverage</th>
+        <th>Method</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>1/5: Path Powers <code>P_n^(ω−1)</code></strong></td>
+        <td><code>ω ∈ {3, 4, 5}</code>, <code>ω ≤ n ≤ ω + 4</code></td>
+        <td>Exact bitmask BFS (monotone &amp; non-monotone) + 4-round strategy</td>
+        <td class="pill-good">PASS</td>
+      </tr>
+      <tr>
+        <td><strong>2/5: Split Interval Helly</strong></td>
+        <td><code>200</code> randomized split interval graphs (<code>2 ≤ |C| ≤ 6</code>)</td>
+        <td>Helly non-common-neighbor pair + 4-round <code>[C\{x}, C\{y}, C\{y}, C\{x}]</code></td>
+        <td class="pill-good">PASS</td>
+      </tr>
+      <tr>
+        <td><strong>3/5: Light-Cone Family <code>F₁</code></strong></td>
+        <td><code>100</code> unit-interval embeds (<code>ω=3..6, a,b≤4</code>); <code>220</code> V-sweeps (<code>0≤a&lt;b≤10</code>); 3-clause invariant (<code>ω=3..5</code>); BFS phase map (<code>ω=3, a,b≤3</code>); criticality (<code>M≤2</code>); Bron–Kerbosch <code>ω == ω</code> (<code>ω=3..5, a,b≤2</code>)</td>
+        <td>Closed-form embedding, explicit sweep simulation, exhaustive state scan, exact BFS</td>
+        <td class="pill-good">PASS</td>
+      </tr>
+      <tr>
+        <td><strong>4/5: Oscillation Family <code>F₂(d₁, d₂)</code></strong></td>
+        <td><code>54</code> pairs (<code>4 ≤ d₁ ≤ 12, 0 ≤ d₂ ≤ d₁−3</code>) + exact BFS chain <code>(3,0):3 → (4,0):2 → (4,2):3 → (5,2):2</code></td>
+        <td>Two <code>K₃</code> ends linked by paths of <code>d₁, d₂</code> edges to central <code>K₄ − e</code></td>
+        <td class="pill-good">PASS</td>
+      </tr>
+      <tr>
+        <td><strong>5/5: Lean 4.36.0 Hygiene</strong></td>
+        <td>Full <code>HunterNumberInterval.lean</code> source (stripped of comments)</td>
+        <td>Static scan confirming 0 <code>sorry</code>, <code>admit</code>, <code>native_decide</code>, <code>axiom</code>, <code>unsafe</code>, or <code>Mathlib</code></td>
+        <td class="pill-good">PASS</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>3. Assumptions, Verification &amp; How to Challenge / Reproduce</h2>
+  <ul>
+    <li><strong>Mandatory-jump game semantics:</strong> Formalized directly over finite simple graphs <code>SGraph n</code> via <code>step</code>, <code>run</code>, <code>Wins</code>, and <code>MonotoneWins</code>. Relating <code>Wins</code> to the standard hunter number <code>h(G)</code> assumes connected graphs / minimum degree <code>δ(G) ≥ 1</code> (isolated vertices clear in 1 round).</li>
+    <li><strong>Axiom footprint:</strong> All <code>13</code> <code>#print axioms</code> checks at the end of <code>HunterNumberInterval.lean</code> depend strictly on standard Lean axioms <code>[propext, Classical.choice, Quot.sound]</code>, with zero Mathlib and zero custom axioms.</li>
+    <li><strong>Scope boundary between Lean &amp; Python:</strong> Theorems 1–4 (unit-interval embeddings and exact <code>(ω − 1)</code>-hunter win/loss thresholds) are mechanized in Lean for all <code>ω ≥ 3</code> and all <code>a, b ∈ ℕ</code>. The clique-number identity <code>ω(F₁(ω; a, b)) = ω</code> is verified computationally in <code>verify.py</code> for <code>ω ∈ {3,4,5}, a,b ≤ 2</code>, and the bridge-oscillation family <code>F₂(d₁, d₂)</code> is computational in <code>verify.py</code>.</li>
+  </ul>
+
+  <pre><code>ELAN_TOOLCHAIN=leanprover/lean4:v4.36.0 lean -DwarningAsError=true HunterNumberInterval.lean
+python3 verify.py</code></pre>
+
+  <footer>
+    Advances the open problem on interval and unit interval graphs from Dissaux, Fioravantes, Gahlawat &amp; Nisse (<em>Information and Computation</em> 305 (2025), 105302, <a href="https://arxiv.org/abs/2309.16533">arXiv:2309.16533</a>). Repository: <a href="https://github.com/jrobert1430-cyber/hunter-number-interval">jrobert1430-cyber/hunter-number-interval</a>.
+  </footer>
+</main>
+</body>
+</html>
