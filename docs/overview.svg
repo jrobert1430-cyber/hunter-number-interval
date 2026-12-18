@@ -1,0 +1,162 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" width="960" height="400" role="img" aria-label="Overview of Non-Monotone Hunter Number theorems on Interval and Unit Interval Graphs">
+  <defs>
+    <style>
+      .sans { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    </style>
+  </defs>
+
+  <!-- Background -->
+  <rect width="960" height="400" fill="#0f172a"/>
+
+  <!-- Header -->
+  <text x="22" y="30" class="sans" font-size="18" font-weight="700" fill="#f8fafc">Non-Monotone Hunter Number on Interval &amp; Unit Interval Graphs</text>
+  <text x="22" y="49" class="sans" font-size="11.5" fill="#94a3b8">Lean 4.36.0 (Init-only, 6,853 lines, 0 sorry) · Exact Sharp Thresholds for All ω ≥ 3</text>
+
+  <rect x="758" y="15" width="180" height="28" rx="6" fill="#1e293b" stroke="#38bdf8" stroke-width="1"/>
+  <text x="848" y="33" text-anchor="middle" class="mono" font-size="11.5" font-weight="600" fill="#38bdf8">h(G) ∈ {ω(G) − 1, ω(G)}</text>
+
+  <!-- Panel 1: Theorem 1 Path-Power Phase Transition -->
+  <rect x="20" y="66" width="292" height="316" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+  <text x="36" y="90" class="sans" font-size="12.5" font-weight="700" fill="#38bdf8">1. PATH-POWER TRANSITION (Pₙ^(ω−1))</text>
+  <text x="36" y="107" class="sans" font-size="10.5" fill="#94a3b8">Exact threshold for all ω ≥ 3 (Theorem 1)</text>
+
+  <!-- Regime 1 -->
+  <rect x="36" y="120" width="260" height="52" rx="6" fill="#0f172a" stroke="#4ade80" stroke-width="1.2"/>
+  <text x="48" y="140" class="mono" font-size="12" font-weight="700" fill="#4ade80">n ≤ ω + 1</text>
+  <text x="284" y="140" text-anchor="end" class="mono" font-size="11" font-weight="600" fill="#4ade80">h = mh = ω − 1</text>
+  <text x="48" y="159" class="sans" font-size="10.5" fill="#cbd5e1">Clears monotonically with ω − 1 hunters</text>
+
+  <!-- Regime 2 -->
+  <rect x="36" y="182" width="260" height="68" rx="6" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
+  <text x="48" y="202" class="mono" font-size="12" font-weight="700" fill="#38bdf8">n = ω + 2 (Sharp Separation)</text>
+  <text x="48" y="222" class="mono" font-size="11" font-weight="700" fill="#4ade80">h = ω − 1 (Wins)</text>
+  <text x="284" y="222" text-anchor="end" class="mono" font-size="11" font-weight="700" fill="#f87171">mh = ω (Fails)</text>
+  <text x="48" y="239" class="sans" font-size="10" fill="#94a3b8">4-round [S₁, S₂, S₂, S₁] vs 3-state invariant</text>
+
+  <!-- Regime 3 -->
+  <rect x="36" y="260" width="260" height="54" rx="6" fill="#0f172a" stroke="#f87171" stroke-width="1.2"/>
+  <text x="48" y="280" class="mono" font-size="12" font-weight="700" fill="#f87171">n ≥ ω + 3</text>
+  <text x="284" y="280" text-anchor="end" class="mono" font-size="11" font-weight="600" fill="#f87171">h = mh = ω</text>
+  <text x="48" y="299" class="sans" font-size="10.5" fill="#cbd5e1">¬Wins(ω − 1): 5-state closed invariant</text>
+
+  <text x="36" y="336" class="sans" font-size="10.5" fill="#cbd5e1">Unit interval graph for every n, ω</text>
+  <text x="36" y="354" class="mono" font-size="10.5" fill="#a78bfa">pathPower_phase_transition</text>
+  <text x="36" y="370" class="sans" font-size="10" fill="#94a3b8">Separates h &lt; mh sharply at n = ω + 2</text>
+
+  <!-- Panel 2: Theorem 3 & 4 Light-Cone Phase Map F1 -->
+  <rect x="326" y="66" width="336" height="316" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+  <text x="342" y="90" class="sans" font-size="12.5" font-weight="700" fill="#a78bfa">2. LIGHT-CONE PHASE MAP F₁(ω; a, b)</text>
+  <text x="342" y="107" class="mono" font-size="10.5" fill="#94a3b8">Wins(F₁(ω; a, b), ω − 1) ⟺ a &lt; b (Thms 3 &amp; 4)</text>
+
+  <!-- F1 Structural Diagram -->
+  <rect x="342" y="118" width="304" height="36" rx="6" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+  <line x1="390" y1="136" x2="416" y2="136" stroke="#64748b" stroke-width="1.5"/>
+  <line x1="504" y1="136" x2="530" y2="136" stroke="#64748b" stroke-width="1.5"/>
+  <line x1="564" y1="136" x2="592" y2="136" stroke="#64748b" stroke-width="1.5"/>
+  <rect x="352" y="125" width="38" height="22" rx="4" fill="#1e293b" stroke="#94a3b8" stroke-width="1"/>
+  <text x="371" y="140" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#e2e8f0">Pₐ</text>
+  <rect x="416" y="125" width="88" height="22" rx="4" fill="#1e293b" stroke="#38bdf8" stroke-width="1.2"/>
+  <text x="460" y="140" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#38bdf8">P_(ω+2)^(ω−1)</text>
+  <rect x="530" y="125" width="34" height="22" rx="4" fill="#1e293b" stroke="#4ade80" stroke-width="1.2"/>
+  <text x="547" y="140" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#4ade80">P_b</text>
+  <rect x="592" y="125" width="42" height="22" rx="4" fill="#1e293b" stroke="#a78bfa" stroke-width="1.2"/>
+  <text x="613" y="140" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#a78bfa">K_ω</text>
+
+  <!-- 4x4 Light-Cone Matrix -->
+  <text x="470" y="170" text-anchor="middle" class="sans" font-size="10" fill="#cbd5e1">b (right bridge edges) →</text>
+  <text x="410" y="182" text-anchor="middle" class="mono" font-size="10" fill="#94a3b8">0</text>
+  <text x="449" y="182" text-anchor="middle" class="mono" font-size="10" fill="#94a3b8">1</text>
+  <text x="488" y="182" text-anchor="middle" class="mono" font-size="10" fill="#94a3b8">2</text>
+  <text x="527" y="182" text-anchor="middle" class="mono" font-size="10" fill="#94a3b8">3</text>
+
+  <text x="355" y="248" text-anchor="middle" transform="rotate(-90 355 248)" class="sans" font-size="10" fill="#cbd5e1">a (left tail) ↓</text>
+  <text x="380" y="204" text-anchor="end" class="mono" font-size="10" fill="#94a3b8">0</text>
+  <text x="380" y="235" text-anchor="end" class="mono" font-size="10" fill="#94a3b8">1</text>
+  <text x="380" y="266" text-anchor="end" class="mono" font-size="10" fill="#94a3b8">2</text>
+  <text x="380" y="297" text-anchor="end" class="mono" font-size="10" fill="#94a3b8">3</text>
+
+  <!-- Row a=0 -->
+  <rect x="392" y="188" width="36" height="26" rx="4" fill="#450a0a" stroke="#f87171" stroke-width="1.5"/>
+  <text x="410" y="205" text-anchor="middle" class="mono" font-size="10.5" font-weight="700" fill="#f87171">ω*</text>
+  <rect x="431" y="188" width="36" height="26" rx="4" fill="#14532d" stroke="#4ade80" stroke-width="1"/>
+  <text x="449" y="205" text-anchor="middle" class="mono" font-size="10.5" font-weight="700" fill="#4ade80">ω−1</text>
+  <rect x="470" y="188" width="36" height="26" rx="4" fill="#14532d" stroke="#4ade80" stroke-width="1"/>
+  <text x="488" y="205" text-anchor="middle" class="mono" font-size="10.5" font-weight="700" fill="#4ade80">ω−1</text>
+  <rect x="509" y="188" width="36" height="26" rx="4" fill="#14532d" stroke="#4ade80" stroke-width="1"/>
+  <text x="527" y="205" text-anchor="middle" class="mono" font-size="10.5" font-weight="700" fill="#4ade80">ω−1</text>
+
+  <!-- Row a=1 -->
+  <rect x="392" y="219" width="36" height="26" rx="4" fill="#2a1215" stroke="#991b1b" stroke-width="1"/>
+  <text x="410" y="236" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#fca5a5">ω</text>
+  <rect x="431" y="219" width="36" height="26" rx="4" fill="#450a0a" stroke="#f87171" stroke-width="1.5"/>
+  <text x="449" y="236" text-anchor="middle" class="mono" font-size="10.5" font-weight="700" fill="#f87171">ω*</text>
+  <rect x="470" y="219" width="36" height="26" rx="4" fill="#14532d" stroke="#4ade80" stroke-width="1"/>
+  <text x="488" y="236" text-anchor="middle" class="mono" font-size="10.5" font-weight="700" fill="#4ade80">ω−1</text>
+  <rect x="509" y="219" width="36" height="26" rx="4" fill="#14532d" stroke="#4ade80" stroke-width="1"/>
+  <text x="527" y="236" text-anchor="middle" class="mono" font-size="10.5" font-weight="700" fill="#4ade80">ω−1</text>
+
+  <!-- Row a=2 -->
+  <rect x="392" y="250" width="36" height="26" rx="4" fill="#2a1215" stroke="#991b1b" stroke-width="1"/>
+  <text x="410" y="267" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#fca5a5">ω</text>
+  <rect x="431" y="250" width="36" height="26" rx="4" fill="#2a1215" stroke="#991b1b" stroke-width="1"/>
+  <text x="449" y="267" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#fca5a5">ω</text>
+  <rect x="470" y="250" width="36" height="26" rx="4" fill="#450a0a" stroke="#f87171" stroke-width="1.5"/>
+  <text x="488" y="267" text-anchor="middle" class="mono" font-size="10.5" font-weight="700" fill="#f87171">ω*</text>
+  <rect x="509" y="250" width="36" height="26" rx="4" fill="#14532d" stroke="#4ade80" stroke-width="1"/>
+  <text x="527" y="267" text-anchor="middle" class="mono" font-size="10.5" font-weight="700" fill="#4ade80">ω−1</text>
+
+  <!-- Row a=3 -->
+  <rect x="392" y="281" width="36" height="26" rx="4" fill="#2a1215" stroke="#991b1b" stroke-width="1"/>
+  <text x="410" y="298" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#fca5a5">ω</text>
+  <rect x="431" y="281" width="36" height="26" rx="4" fill="#2a1215" stroke="#991b1b" stroke-width="1"/>
+  <text x="449" y="298" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#fca5a5">ω</text>
+  <rect x="470" y="281" width="36" height="26" rx="4" fill="#2a1215" stroke="#991b1b" stroke-width="1"/>
+  <text x="488" y="298" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#fca5a5">ω</text>
+  <rect x="509" y="281" width="36" height="26" rx="4" fill="#450a0a" stroke="#f87171" stroke-width="1.5"/>
+  <text x="527" y="298" text-anchor="middle" class="mono" font-size="10.5" font-weight="700" fill="#f87171">ω*</text>
+
+  <!-- Matrix Legend -->
+  <rect x="558" y="190" width="11" height="11" rx="2" fill="#14532d" stroke="#4ade80"/>
+  <text x="574" y="199" class="sans" font-size="10.5" font-weight="700" fill="#4ade80">a &lt; b: Wins</text>
+  <text x="574" y="212" class="sans" font-size="9.5" fill="#94a3b8">2a+2b+8 V-sweep</text>
+
+  <rect x="558" y="228" width="11" height="11" rx="2" fill="#450a0a" stroke="#f87171"/>
+  <text x="574" y="237" class="sans" font-size="10.5" font-weight="700" fill="#f87171">a = b: Critical</text>
+  <text x="574" y="250" class="sans" font-size="9.5" fill="#94a3b8">Every m ≤ M</text>
+  <text x="574" y="262" class="sans" font-size="9.5" fill="#94a3b8">subgraph wins</text>
+
+  <rect x="558" y="278" width="11" height="11" rx="2" fill="#2a1215" stroke="#991b1b"/>
+  <text x="574" y="287" class="sans" font-size="10.5" font-weight="700" fill="#fca5a5">a &gt; b: Loses</text>
+  <text x="574" y="300" class="sans" font-size="9.5" fill="#94a3b8">Induced F₁(ω;b,b)</text>
+
+  <!-- Panel 2 Footer -->
+  <text x="342" y="335" class="sans" font-size="10.5" fill="#cbd5e1">Unit interval embed (L = 2ω) on a + b + 2ω + 1 vertices</text>
+  <text x="342" y="353" class="mono" font-size="10.5" fill="#f87171">F1_no_finite_forbidden_induced:</text>
+  <text x="342" y="370" class="sans" font-size="10" fill="#94a3b8">No finite forbidden (induced) subgraph characterizes h = ω − 1</text>
+
+  <!-- Panel 3: Split Interval, F2 & Proof Stack -->
+  <rect x="676" y="66" width="264" height="316" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+  <text x="692" y="90" class="sans" font-size="12.5" font-weight="700" fill="#4ade80">3. SPLIT, F₂ &amp; PROOF STACK</text>
+
+  <!-- Subcard A: Split Interval -->
+  <rect x="692" y="102" width="232" height="82" rx="6" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+  <text x="704" y="121" class="sans" font-size="11.5" font-weight="700" fill="#38bdf8">Split Interval (Theorem 2)</text>
+  <text x="704" y="139" class="sans" font-size="10.5" fill="#cbd5e1">Helly pair x, y ∈ C (no common nbr)</text>
+  <text x="704" y="156" class="mono" font-size="10" fill="#4ade80">[C\{x}, C\{y}, C\{y}, C\{x}]</text>
+  <text x="704" y="172" class="sans" font-size="10" fill="#94a3b8">Wins with |C| − 1 hunters (200/200 py)</text>
+
+  <!-- Subcard B: F2 Oscillation -->
+  <rect x="692" y="194" width="232" height="84" rx="6" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+  <text x="704" y="213" class="sans" font-size="11.5" font-weight="700" fill="#a78bfa">Bridge Oscillation F₂(d₁, d₂)</text>
+  <text x="704" y="231" class="sans" font-size="10.5" fill="#cbd5e1">ω = 3: two K₃ ends + central K₄ − e</text>
+  <text x="704" y="248" class="mono" font-size="10" fill="#f8fafc">(3,0):3 → (4,0):2 → (4,2):3 → (5,2):2</text>
+  <text x="704" y="265" class="sans" font-size="10" fill="#94a3b8">54 pairs verified (4 ≤ d₁ ≤ 12, d₂ ≤ d₁−3)</text>
+
+  <!-- Subcard C: Trust Base -->
+  <rect x="692" y="288" width="232" height="80" rx="6" fill="#0f172a" stroke="#4ade80" stroke-width="1.2"/>
+  <text x="704" y="307" class="sans" font-size="11.5" font-weight="700" fill="#4ade80">Zero-Trust Verification</text>
+  <text x="704" y="325" class="sans" font-size="10.5" fill="#cbd5e1">Lean 4.36.0: Init only, 0 Mathlib/sorry</text>
+  <text x="704" y="341" class="mono" font-size="9.5" fill="#cbd5e1">[propext, Classical.choice, Quot.sound]</text>
+  <text x="704" y="358" class="sans" font-size="10" fill="#94a3b8">verify.py: 5/5 BFS &amp; invariant checks</text>
+</svg>
