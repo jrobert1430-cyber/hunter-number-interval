@@ -1,137 +1,753 @@
 \documentclass[11pt,letterpaper]{article}
-\usepackage[margin=1.04in,top=1.03in,bottom=1.04in]{geometry}
-\usepackage{amsmath,amssymb,booktabs,microtype,xcolor}
+\usepackage[margin=0.96in]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
-\usepackage[hidelinks]{hyperref}
+\usepackage{amsmath,amssymb,amsthm,booktabs,graphicx,microtype,xcolor,enumitem,array}
+\usepackage[numbers,sort&compress]{natbib}
+\renewcommand{\bibfont}{\small}
+\setlength{\bibsep}{3pt plus 1pt}
+\usepackage[
+  colorlinks=true,
+  linkcolor=sea,
+  citecolor=sea,
+  urlcolor=sea,
+  pdftitle={An Exact Hunter Number That Oscillates Under Bridge Subdivision},
+  pdfauthor={Josh Roberts},
+  pdfkeywords={Hunters and Rabbit game; hunter number; unit interval graphs; bridge subdivision; non-monotone graph searching; Lean 4 formalization}
+]{hyperref}
+
 \definecolor{ink}{HTML}{152C40}
 \definecolor{sea}{HTML}{09665F}
+\definecolor{noticebg}{HTML}{F4F6F8}
+\definecolor{noticeborder}{HTML}{9AA8B6}
+
 \pagestyle{plain}
 \raggedbottom
-\setlength\parindent{0pt}
-\setlength\parskip{5pt}
-\newcommand{\topic}[1]{\par\medskip{\large\sffamily\bfseries\color{sea}#1}\par\nobreak}
-\newcommand{\headline}[1]{{\LARGE\bfseries\color{ink}#1\par}\smallskip}
-\newcommand{\byline}[1]{{\normalsize\color{ink}#1\par}\medskip}
-\newcommand{\key}[1]{\textbf{\color{sea}#1.}\enspace}
-\newcommand{\word}[1]{\mathtt{#1}}
-\DeclareMathOperator{\tr}{tr}
+
+\makeatletter
+\long\def\@makecaption#1#2{%
+  \vskip\abovecaptionskip
+  \sbox\@tempboxa{\footnotesize\textbf{#1.}\enspace #2}%
+  \ifdim \wd\@tempboxa >\hsize
+    {\footnotesize\textbf{#1.}\enspace #2\par}%
+  \else
+    \global \@minipagefalse
+    \hb@xt@\hsize{\hfil\box\@tempboxa\hfil}%
+  \fi
+  \vskip\belowcaptionskip}
+\makeatother
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Ftwo}{F_2}
+\newcommand{\mh}{\mathrm{mh}}
+\newcommand{\tagprov}[1]{\textup{\texttt{[#1]}}}
+
+\title{\bfseries\color{ink}An Exact Hunter Number That Oscillates Under Bridge Subdivision}
+
+\author{Josh Roberts\thanks{Independent Researcher (ORCID \texttt{0009-0005-6232-3934}).
+Lean~4.36.0 proofs and Python verification scripts are archived under the MIT License in
+Zenodo release \texttt{v2.0.0} (Version DOI \texttt{10.5281/zenodo.25381737}; Concept DOI
+\texttt{10.5281/zenodo.25108739}); manuscript sources and figure generators are maintained
+at \href{https://github.com/jrobert1430-cyber/hunter-number-interval}{\texttt{github.com/\allowbreak jrobert1430-cyber/\allowbreak hunter-number-interval}}.
+Automated AI research assistants supported proof exploration, Lean~4.36.0 formalization,
+verification scripting, and manuscript drafting under the author's direction, problem
+formulation, evaluative discrimination, and full scholarly accountability~\citep{quake2026picasso}.}}
+
+\date{18 December 2026}
+
 \begin{document}
-\color{ink}
-\headline{An exact hunter number that oscillates under bridge subdivision}
-\byline{\textbf{Josh Roberts}\quad (Independent Researcher, ORCID: \texttt{0009-0005-6232-3934}) \hfill 18 December 2026\\
-{\small Release \texttt{v2.0.0} \textperiodcentered{} Repository: \url{https://github.com/jrobert1430-cyber/hunter-number-interval} \textperiodcentered{} Concept DOI: \texttt{10.5281/zenodo.25108739}}}
-\key{Abstract} We determine the hunter number of a two-parameter family of unit interval graphs. Two hunters win precisely when the longer bridge has length at least four and exceeds the shorter by at least three. The proof combines a moving shot schedule, an expansion inequality with a boundary condition, and one finite exception. The answer alternates between three and two indefinitely under single subdivisions, even though the monotone hunter number stays three.
+\maketitle
 
-\topic{1 \quad The game and the family}
-A rabbit starts at an unknown vertex. Each round the hunters shoot at most $k$ vertices simultaneously. An unhit rabbit must move along one edge. A winning strategy is a fixed finite list of shots that guarantees capture. The least such budget is $h(G)$. If $Z$ is the set of possible positions before a shot $S$, the next set is $N(Z\setminus S)$, where $N$ is the union of open neighborhoods.
+\begin{abstract}
+We determine the exact non-monotone hunter number $h(\Ftwo(a,b))$ for a two-parameter
+family of unit interval graphs $\Ftwo(a,b)$ ($a,b\ge 0$), formed by joining two end
+triangles to a central four-vertex diamond through bridges of lengths $a$ and $b$.
+Two hunters capture an invisible rabbit if and only if $\max(a,b)\ge 4$ and
+$|a-b|\ge 3$; in every other case three hunters are required.
+The proof combines an explicit non-monotone shot schedule that deliberately permits
+recontamination on the longer bridge, an expansion invariant with a terminal-twin
+boundary condition for balanced pairs $|a-b|\le 2$, and a finite state-space certificate
+for the isolated exception $(3,0)$.
+Consequently, repeated single-edge subdivisions of the two bridges drive $h(\Ftwo(a,b))$
+to alternate indefinitely between $3$ and $2$, whereas the monotone hunter number stays
+constant at $3$.
+The unit-interval realization and the complete hunter-number classification (all
+game-theoretic theorems and lemmas) are machine-checked in standalone Lean~4.36.0
+(\texttt{Init} only, zero external libraries, zero \texttt{sorry}) and cross-checked by
+independent Python verifiers.
+\end{abstract}
 
-For integers $a,b\ge0$, set $m=a+2$, $C=m+3+b$. Let $F_2(a,b)$ be the path on $0,\ldots,C+2$ in this order, with extra edges $\{i,i+2\}$ for $i=0,m,m+1,C$. This gives two end triangles joined by paths of lengths $a,b$ to the ends of a four-vertex diamond. Length zero identifies the corresponding endpoints.
+\smallskip
+\noindent\textbf{MSC 2020:} 05C57, 05C62, 68V20.\\
+\textbf{Keywords:} Hunters and Rabbit game; hunter number; unit interval graphs;
+bridge subdivision; non-monotone graph searching; Lean~4 formalization.
 
-\key{Theorem} By reflection take $a\ge b$. Then
+\medskip
+\noindent\fcolorbox{noticeborder}{noticebg}{%
+\begin{minipage}{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}
+\footnotesize
+\textbf{\color{ink}Authorship, Methodology, and Verification Notice.}
+Per Quake's \emph{Picasso Principle}~\citep{quake2026picasso}, the human author
+(Josh Roberts) takes full scholarly accountability for this manuscript: problem
+formulation, family design, evaluative discrimination over candidate thresholds
+(including rejecting a naive gap-only threshold refuted by $\Ftwo(3,0)$), and artifact
+verification. Automated AI research assistants supported proof search, Lean~4.36.0
+formalization, independent script generation, and primary \LaTeX{} drafting.
+Readers and referees should judge this work strictly on formal-definition faithfulness,
+proof validity, and artifact reproducibility rather than on human or automated authority.
+Every claim tagged \tagprov{Lean} is kernel-checked in standalone Lean~4.36.0
+(\texttt{verify\_f2.py}, axioms \texttt{[propext, Classical.choice, Quot.sound]}).
+The monotone hunter number value $\mh(\Ftwo(a,b))=3$ relies separately on
+\citet[Theorem~4]{dissaux2025hunters} and lies outside the Lean kernel statement.
+This preprint has not undergone external peer review.
+\end{minipage}}
+
+\section{The Game and Family}\label{sec:setup}
+
+The Hunters and Rabbit game is a discrete pursuit-evasion game introduced by
+\citet{abramovskaya2016hunters} on finite simple graphs. On connected interval graphs of
+clique number $\omega(G)$, \citet{dissaux2025hunters} showed that the hunter number
+$h(G)$ always lies in $\{\omega(G)-1,\omega(G)\}$ and characterized the monotone hunter
+number $\mh(G)$ via simplicial vertices in maximum cliques. What separates $h(G)=\omega(G)-1$
+from $h(G)=\omega(G)$ in the non-monotone setting remains open. Here we resolve this
+question completely on a two-parameter unit interval family $\Ftwo(a,b)$ of clique number
+$3$, exhibiting an exact threshold with an isolated finite exception and indefinite
+oscillation under single-edge subdivision.
+
+\begin{definition}[Hunters and Rabbit game]\label{def:game}
+Let $G=(V,E)$ be a finite simple graph with minimum degree at least $1$.
+A rabbit starts at an unknown vertex. In each round, the hunters choose a shot set
+$S\subseteq V$ of size at most $k$. If the rabbit occupies a vertex in $S$, it is
+captured; otherwise it must move along an edge to an adjacent vertex.
+If $Z\subseteq V$ is the set of possible rabbit positions before shot $S$, then the set
+of possible positions after the shot and mandatory move is $N(Z\setminus S)$, where
+$N(U)=\bigcup_{u\in U}N_G(u)$ denotes the union of open neighborhoods in $G$.
+A \emph{winning $k$-hunter strategy} is a finite sequence of shots $S_1,\ldots,S_r$
+($|S_j|\le k$) taking $Z_0=V$ to $Z_r=\emptyset$.
+The \emph{hunter number} $h(G)$ is the least integer $k\ge 0$ for which a winning
+$k$-hunter strategy exists.
+\end{definition}
+
+\begin{definition}[The two-bridge family $\Ftwo(a,b)$]\label{def:f2}
+For integers $a,b\ge 0$, set $m=a+2$ and $C=m+3+b$.
+Let $\Ftwo(a,b)$ be the graph on vertex set $\{0,1,\ldots,C+2\}$ (so $n=a+b+8$ vertices)
+consisting of the path $0\text{--}1\text{--}\cdots\text{--}(C+2)$ together with four
+distance-two chords $\{i,i+2\}$ for $i\in\{0,m,m+1,C\}$.
+\end{definition}
+
+Geometrically, $\Ftwo(a,b)$ consists of a left end triangle $\{0,1,2\}$ and a right end
+triangle $\{C,C+1,C+2\}$ joined by bridges of $a$ and $b$ edges to the ends of a central
+four-vertex diamond $P_4^2$ on $\{m,m+1,m+2,m+3\}$ (Figure~\ref{fig:f2-structure}(a)).
+When $a=0$ or $b=0$, the zero-length bridge identifies the corresponding triangle
+endpoint with the adjacent diamond endpoint (for instance, $b=0$ gives $C=m+3$).
+Reversing the vertex order $i\mapsto (C+2)-i$ is a graph isomorphism between $\Ftwo(a,b)$
+and $\Ftwo(b,a)$.
+
+\begin{theorem}[Exact classification of $\Ftwo(a,b)$ \tagprov{Lean}]\label{thm:main}
+For all integers $a,b\ge 0$,
 \[
- h(F_2(a,b))=\begin{cases}
- 2& a\ge4\text{ and }a-b\ge3,\\
- 3& \text{otherwise}.
- \end{cases}
+h(\Ftwo(a,b)) =
+\begin{cases}
+2 & \text{if }\max(a,b)\ge 4\text{ and }|a-b|\ge 3,\\
+3 & \text{otherwise.}
+\end{cases}
 \]
-For every $n\ge1$ the sequence $(n+2,n),(n+3,n),(n+3,n+1)$ gives $3,2,3$. Each step subdivides a bridge once. The last pair starts the next sequence.
+\end{theorem}
 
-\key{Geometry} Place closed intervals of length four with successive left endpoint gaps $1,3$, then $a$ gaps of three, then $2,2,2$, then $b$ gaps of three, then $3,1$. Exactly the specified distance-two pairs intersect among nonconsecutive vertices. The clique number is three. The maximum clique $\{m,m+1,m+2\}$ has no simplicial vertex. Vertex $m$ has nonadjacent neighbors $m-1,m+2$, and each of $m+1,m+2$ sees both $m,m+3$. Thus the interval graph theorem of Dissaux et al.\ [1, Theorem 4] gives monotone hunter number three. Here monotonicity uses the clearing rule of [1]. When a previously cleared vertex becomes possible again after a later move, it must be shot in the next round.
-
-\key{Basic bounds} With one shot at least two positions on the left triangle remain possible before each round by induction. Three hunters sweep consecutive triples from left to right. No surviving rabbit crosses the sweep because edges span at most two places. It remains to decide when two suffice.
-\newpage
-\topic{2 \quad A schedule for the long bridge}
-Assume $m\ge6$ and $m\ge b+5$. Each row below gives a shot and an upper bound on the possible set after movement. Bounds are intersected with the vertex set. Each follows by removing the shot from the preceding bound and taking neighbors.
-
-Shoot $(0,2)$ twice. The first makes $1$ impossible, the second leaves $x\ge2$. Shoot $(i,i+1)$ for $i=2,\ldots,m-1$, leaving $x\ge i+1$ each time. Now $x\ge m$.
-
-\key{Case $b>0$} Define
+\begin{corollary}[Indefinite oscillation under subdivision \tagprov{Lean}]\label{cor:osc}
+For every integer $j\ge 1$, the triple of unit interval graphs
 \[
- F(t)=\{x:x\in\{t-4,t-2,t\}\ \text{or}\ x+t\le5\ \text{or}\ x\ge m+3\}.
+\Ftwo(j+2,j),\qquad \Ftwo(j+3,j),\qquad \Ftwo(j+3,j+1)
 \]
-\begin{center}\small
-\begin{tabular}{ll}\toprule
-Shot & Possible position $x$ after movement\\\midrule
-$(m+1,m+2)$ & $m-1$ or $x\ge m+1$\\
-$(m+1,m+3)$ & $m-2,m,m+1$ or $x\ge m+3$\\
-$(m+1,m+4)$ & $m-3,m-1,m+1,m+2$ or $x\ge m+4$\\
-$(m+1,m+2)$ & $x\in F(m)$\\\bottomrule
+has hunter numbers $3,2,3$. Each transition subdivides a single bridge edge once, and the
+third graph equals the first with $j$ incremented by $1$, so single-edge subdivisions
+alternate $h(\Ftwo(a,b))$ between $3$ and $2$ indefinitely.
+\end{corollary}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_f2_structure.pdf}
+\caption{\textbf{Structure and unit-interval realization of $\Ftwo(4,1)$.}
+(a)~The 13-vertex graph $\Ftwo(4,1)$ ($m=6$, $C=10$) consists of two end triangles
+$\{0,1,2\}$ and $\{10,11,12\}$ joined by bridges of lengths $a=4$ and $b=1$ to the
+central diamond $P_4^2$ on $\{6,7,8,9\}$ (core bits $q,r,s,t$ in Section~\ref{sec:loss});
+excluding the core leaves arms of lengths $L=a+2=6$ and $R=b+2=3$.
+(b)~Closed length-$4$ intervals $[x_i,x_i+4]$ at successive left-endpoint gaps
+$1,3,3^4,2,2,2,3^1,3,1$ realize $\Ftwo(4,1)$ on three tracks ($\omega=3$).
+At $x=20$, the maximum clique $\{6,7,8\}$ contains no simplicial vertex, forcing
+$\mh(\Ftwo(a,b))=3$ by \citet[Theorem~4]{dissaux2025hunters}.}
+\label{fig:f2-structure}
+\end{figure}
+
+Before proving Theorem~\ref{thm:main}, we establish the unit-interval representation,
+the monotone hunter number, and the elementary bounds $2\le h(\Ftwo(a,b))\le 3$.
+
+\begin{proposition}[Unit-interval geometry and basic bounds \tagprov{Lean, cited}]\label{prop:geom}
+For all integers $a,b\ge 0$:
+\begin{enumerate}[label=(\roman*),leftmargin=2em,itemsep=2pt]
+\item $\Ftwo(a,b)$ is a unit interval graph \tagprov{Lean}, with clique number $\omega(\Ftwo(a,b))=3$.
+\item Under the monotone clearing rule of \citet{dissaux2025hunters}, where any previously
+cleared vertex that becomes possible again must be shot in the next round,
+$\mh(\Ftwo(a,b))=3$ \tagprov{cited}.
+\item $2\le h(\Ftwo(a,b))\le 3$ \tagprov{Lean}.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i)~Place closed intervals $[x_i,x_i+4]$ of common length $4$ with successive
+left-endpoint gaps $1,3$, followed by $a$ gaps of $3$, then $2,2,2$, then $b$ gaps of $3$,
+and finally $3,1$ (illustrated for $(4,1)$ in Figure~\ref{fig:f2-structure}(b)).
+Consecutive intervals always have gap at most $3\le 4$ and therefore intersect.
+Among non-consecutive pairs $\{i,j\}$ with $j\ge i+2$, the distance $x_j-x_i$ is at most
+$4$ precisely when $j=i+2$ and the two intervening gaps sum to at most $4$; by
+inspection of the gap sequence, this occurs exactly for $i\in\{0,m,m+1,C\}$.
+No four left endpoints lie within distance $4$ because every three consecutive gaps sum
+to at least $6$, so $\omega(\Ftwo(a,b))=3$.
+
+(ii)~In the maximum clique $\{m,m+1,m+2\}$, vertex $m$ has non-adjacent neighbors
+$m-1$ and $m+2$, while $m+1$ and $m+2$ each see both non-adjacent vertices $m$ and $m+3$.
+Hence $\{m,m+1,m+2\}$ contains no simplicial vertex. By
+\citet[Theorem~4]{dissaux2025hunters}, a connected interval graph satisfies
+$\mh(G)=\omega(G)-1$ if and only if every maximum clique contains a simplicial vertex;
+thus $\mh(\Ftwo(a,b))=3$.
+
+(iii)~With $k=1$, induction on the round number shows that before every shot at least
+two vertices of the left triangle $\{0,1,2\}$ remain possible: removing at most one
+vertex leaves at least one triangle vertex, whose open neighborhood in $\{0,1,2\}$ has
+size $2$. Hence $h(\Ftwo(a,b))\ge 2$.
+With $k=3$, shooting consecutive triples $\{i,i+1,i+2\}$ for $i=0,1,\ldots,C$ clears the
+graph: since every edge spans at most two indices, no surviving rabbit can cross a
+three-vertex barrier from right to left. Hence $h(\Ftwo(a,b))\le 3$.
+\end{proof}
+
+By Proposition~\ref{prop:geom}(iii) and reflection symmetry, proving Theorem~\ref{thm:main}
+reduces to deciding when $h(\Ftwo(a,b))=2$ under $a\ge b$.
+
+\section{Winning Schedule}\label{sec:win}
+
+\paragraph{Intuition before the proof.}
+Why do two hunters need both a long bridge ($a\ge 4$) and a gap ($a-b\ge 3$) to defeat
+the central diamond? A naive left-to-right sweep with two hunters reaches $x\ge m$ easily,
+because on a simple path two adjacent shots form an impenetrable wall. At the diamond
+$\{m,m+1,m+2,m+3\}$, however, the two chords $\{m,m+2\}$ and $\{m+1,m+3\}$ allow a rabbit
+to leap over any two-vertex barrier unless the hunters split their attention.
+The key idea is deliberate non-monotone recontamination: the hunters allow a sparse
+parity wave of possible rabbit positions to leak backward into the long left bridge while
+holding the right diamond gate $m+3$. Because the left bridge is longer than the right
+bridge by at least $3$ edges, the hunters can finish capping the right triangle before
+the leaking wave reaches the left triangle and becomes uncontainable, and then sweep
+monotonically back to vertex $0$ (Figure~\ref{fig:f2-phase}(b)).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_f2_phase.pdf}
+\caption{\textbf{Exact classification of $h(\Ftwo(a,b))$ and verified 22-round capture
+on $\Ftwo(4,1)$.}
+(a)~Values of $h(\Ftwo(a,b))$ for $0\le a,b\le 7$: two hunters win ($h=2<3=\mh$, teal)
+iff $\max(a,b)\ge 4$ and $|a-b|\ge 3$; balanced pairs $|a-b|\le 2$ fail by the expansion
+invariant (gray); and $(3,0),(0,3)$ are finite exceptions ($3^*$, vermilion, $103$
+reachable pre-shot states / $30$ minimal masks). Red arrows trace the single-subdivision
+staircase $(3,1)\to(4,1)\to(4,2)\to\cdots$ oscillating between $3$ and $2$ indefinitely.
+(b)~Space-time diagram of the BFS-optimal 22-round winning schedule on $\Ftwo(4,1)$
+(highlighted in (a)), showing possible rabbit sets $Z_r$ (blue) and shot pairs $S_r$
+(vermilion $\times$). Deliberate non-monotone recontamination of the left bridge during
+rounds 7--14 buys time to cap the right triangle at rounds 15--16 before the return sweep
+clears $Z_{22}=\emptyset$.}
+\label{fig:f2-phase}
+\end{figure}
+
+\begin{theorem}[Constructive two-hunter schedule \tagprov{Lean}]\label{thm:win}
+If $a\ge 4$ and $a-b\ge 3$, then $h(\Ftwo(a,b))=2$.
+\end{theorem}
+
+\begin{proof}
+Set $m=a+2$ and $C=m+3+b$, so $m\ge 6$ and $m\ge b+5$.
+We construct an explicit finite sequence of two-vertex shots and track an upper bound
+on the set of possible positions $Z_r$ after each round (always intersected with
+$\{0,\ldots,C+2\}$). Each transition is verified by removing the shot pair from the
+preceding upper bound and taking open neighbors in $\Ftwo(a,b)$.
+
+\emph{Phase 1: Left sweep to the diamond.}
+Shoot $(0,2)$ twice. After the first shot, vertex $1$ has no surviving neighbor in
+$\{0,2\}$ and becomes impossible; after the second shot, both $0$ and $1$ are impossible,
+leaving $x\ge 2$.
+Next shoot $(i,i+1)$ sequentially for $i=2,3,\ldots,m-1$. Because no edge crosses from
+$\{i+2,\ldots,C+2\}$ to $\{0,\ldots,i\}$ when $i\le m-1$, each step leaves $x\ge i+1$.
+At the end of Phase~1, every possible position satisfies $x\ge m$.
+
+\emph{Phase 2a: Positive right bridge ($b>0$).}
+Define the parametrized front
+\[
+F(t) = \{x : x\in\{t-4,t-2,t\}\ \text{or}\ x+t\le 5\ \text{or}\ x\ge m+3\}.
+\]
+Four opening shots split the diamond and enter $F(m)$, as verified in
+Table~\ref{tab:b-pos}.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Shot pair & Upper bound on possible positions $x$ after movement \\
+\midrule
+$(m+1,m+2)$ & $m-1$ or $x\ge m+1$ \\
+$(m+1,m+3)$ & $m-2,\,m,\,m+1$ or $x\ge m+3$ \\
+$(m+1,m+4)$ & $m-3,\,m-1,\,m+1,\,m+2$ or $x\ge m+4$ \\
+$(m+1,m+2)$ & $x\in F(m)$ \\
+\bottomrule
 \end{tabular}
-\end{center}
-Shoot $(t,m+3)$ for $t=m,m-1,\ldots,m-b-1$. Each step maps $F(t)$ into $F(t-1)$. The two remaining isolated points move one step either way, except for the chord between $0$ and $2$. At $t=6$ a jump to $0$ is covered by $x+(t-1)\le5$. At $t=5$ a jump from $0$ to $2$ lands at $(t-1)-2$. At $t=4$ that jump falls in $x\le 6-t$. The right portion returns no farther left than $m+3$.
+\caption{Diamond-splitting prefix for $b>0$ starting from $x\ge m$. Each bound follows
+from removing the shot pair from the previous bound and taking open neighbors in $\Ftwo(a,b)$.}
+\label{tab:b-pos}
+\end{table}
 
-We reach $F(m-b-2)$ with $m-b-2\ge3$. Shoot $(i,i+1)$ for $i=m+3,\ldots,C-1$. After the first shot $x\le m-b-1$ or $x\ge m+4$. Each subsequent shot advances both bounds by one. We obtain $x\le m-2$ or $x\ge C$.
-
-\key{Case $b=0$} Here $C=m+3$. Use the following eight shots from $x\ge m$.
-\begin{center}\small
-\begin{tabular}{ll}\toprule
-Shot & Possible position $x$ after movement\\\midrule
-$(m+1,m+2)$ & $m-1$ or $x\ge m+1$\\
-$(C,C+1)$ & $m-2$ or $m\le x\le C+1$\\
-$(C,C+1)$ & $m-3,m-1$ or $m\le x\le C$\\
-$(m,C)$ & $m-4,m-2$ or $m\le x\le C$\\
-$(m+1,m+2)$ & $x\le m-5$, $m-3,m-1,m+1,m+2$ or $x\ge C+1$\\
-$(m+1,m+2)$ & $x\le m-4$, $m-2,m$ or $x\ge C$\\
-$(m,C)$ & $x\le m-3$, $m-1$ or $x\ge C$\\
-$(m-1,C)$ & $x\le m-2$ or $x\ge C$\\\bottomrule
-\end{tabular}
-\end{center}
-\key{Common finish} Shoot $(C,C+1)$ twice, first leaving $x\le m-1$ or $x\in\{C,C+1\}$, then $x\le m+1$. Shoot $(i,i+1)$ for $i=m,m-1,\ldots,2$ to leave $x\le i$ each time. Two shots of $(0,2)$ clear the last triangle.
-\newpage
-\topic{3 \quad An expansion invariant for short differences}
-Suppose $a-b\le2$. Excluding the four core vertices, the left and right arms have lengths $L=a+2$, $R=b+2$ in vertices. Let $U$ be the possible set just after a shot, before movement, and $V=N(U)$. The next such set is $V$ minus at most two vertices. Set $K=L+1$ for $L-R\le1$, and $K=L$ otherwise. We maintain
-\[
- |U|\ge K,\qquad L-R=2,\ |U|=K\ \Longrightarrow\ \{0,1\}\not\subseteq U.
-\]
-Initially $|U|\ge L+R+2>K$. It suffices to show $|V|\ge K+2$, with a missing left terminal vertex in $V$ when $L-R=2$ and equality holds.
-
-\key{One arm} For an arm of length $h$ write $u_0,\ldots,u_{h-1}$ for the membership bits in $U$ from the terminal end inward and $u_h=q$ for the adjacent core bit. Let $x,y$ count arm vertices in $U,V$. Set $g=\max(u_0,u_1)$, $c=u_2$, and form the word $g,c,u_3,\ldots,u_h$ with last two bits $p,q$. When $h=2$ this is just $g,q$. A drop is a pair $1,0$ two places apart. We have
-\[
- D=y-x-q=c(1-u_0-u_1)+\#\{\text{drops in the word}\}.
-\]
-Indeed the terminal bits of $V$ are $\max(u_1,c),\max(u_0,c)$. For every subsequent arm vertex, subtracting the right neighboring bit from the maximum of the two neighboring word bits counts exactly a drop.
-
-\key{Consequences} (i) $D\ge-1$, and $D=-1$ forces $x=h$, $p=q=1$. Both parity subsequences start at one and have no drops.
-
-(ii) $D=0$ with $p=q=0$ forces $x=0$. If $g=c=1$, both parities must drop, costing two. Otherwise the initial term is nonnegative and any one must eventually drop.
-
-(iii) If $U$ misses one or both terminal vertices and $V$ contains both, then $c=1$ and $D\ge2-p-q$. Each final zero requires a drop or an initial zero paid for by the first term. Equality $D=0$ forces $p=q=1$, exactly one terminal vertex in $U$, and no drops, hence $x=h-1$.
-
-\key{Combining the arms} Denote the core bits by $q,r,s,t$ from left to right and the inward word bits by $p,p'$. Use $t$ as the right arm's core bit. Put $w=|U|$, $n=L+R+4$ and $\Delta=|V|-w$. Counting core vertices in $V$ and subtracting $r+s$ gives
-\[
- \Delta=D_L+D_R+
- \begin{cases}
- p+p'+2\max(q,t)&r+s=0,\\
- 2+\max(q,t)&r+s=1,\\
- 2&r+s=2 .
- \end{cases}
-\]
-In particular $D_L+p$ and $D_R+p'$ are nonnegative by (i).
-\newpage
-\topic{4 \quad Boundary cases and the exceptional graph}
-Assume $w\ge K$ with the stated invariant. We first bound the size of $V$.
-
-\key{No middle vertex} If $r+s=0$ and $q+t>0$, then $\Delta\ge2$. In the remaining case $q=t=0$, a zero contribution $D_L+p$ or $D_R+p'$ forces its arm empty by (i) and (ii). Thus $\Delta\ge1$, and $\Delta=1$ would require $w\le L$. This is possible only if $L-R=2$, $w=L$ and the left arm is full, violating the invariant.
-
-\key{One middle vertex} If $r+s=1$, then $\Delta\ge2$ unless both defects equal $-1$. Indeed one such defect implies $\max(q,t)=1$. Two give $w=n-1$ and $\Delta=1$.
-
-\key{Both middle vertices} For $r+s=2$ we have $\Delta\ge2$ unless some defect is $-1$. Two yield $w=n$ and $\Delta=0$. Exactly one gives $w\ge R+3\ge K+1$ and $\Delta\ge1$. When $L-R=2$, equality $|V|=K+2$ in this last case forces $w=R+3$ with the right arm full, $t=1$, left arm empty and $q=0$. Hence $V$ misses both left terminal vertices.
-
-\key{The tight boundary} It remains to treat $L-R=2$, $w=L$, $\Delta=2$. Suppose $V$ contains both left terminal vertices. By (iii), $D_L\ge2-p-q$. If $D_L=0$ then the left count is $L-1$ and $p=q=1$.
-\begin{itemize}\setlength{\itemsep}{3pt}
-\item If $r+s=0$, then $\Delta\ge2-q+2\max(q,t)+D_R+p'$. Equality at two requires $q=t=0$ and $D_R+p'=0$. The right arm is empty, forcing a full left arm.
-\item If $r+s=1$ and $q=t=0$, then $\Delta\ge3$. Otherwise $\Delta=2$ forces $D_L=0$, $D_R=-1$. The left count together with $q$ and $r+s$ already exceeds $L$.
-\item If $r+s=2$, then $D_R=-1$ would give $w\ge R+3>L$. Thus $\Delta=2$ requires $D_L=0$, again giving $w>L$.
+Now shoot $(t,m+3)$ for $t=m,m-1,\ldots,m-b-1$. We verify that each shot maps $F(t)$
+into $F(t-1)$. Removing $t$ and $m+3$ leaves three parts:
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt]
+\item The isolated points $\{t-4,t-2\}$ move by $\pm 1$ into $\{t-5,t-3,t-1\}$, except
+that the left-triangle chord $\{0,2\}$ can carry $2$ to $0$ when $t=6$ (covered by
+$0+(t-1)=5\le 5$) and, at $t=4$ (where $\{t-4,t-2\}=\{0,2\}$), carry $0\to 2$ and
+$2\to 0$, both covered by $x+(t-1)\le 5$.
+\item The low tail $x+t\le 5$ (nonempty for $t\le 5$) moves by $\pm 1$ into
+$x+(t-1)\le 5$, except for the chord jump $0\to 2$ at $t=5$ (already covered by
+$(t-1)-2$) and at $t=4$ (where $2+(t-1)=5\le 5$).
+\item The right portion $x\ge m+4$ returns no farther left than $m+3$.
 \end{itemize}
-These contradictions complete the induction. Two hunters cannot empty the set.
+After the final shot $t=m-b-1$, we reach $F(m-b-2)$, where $m-b-2\ge 3$ by hypothesis.
+Next shoot $(i,i+1)$ for $i=m+3,m+4,\ldots,C-1$. Because $F(m-b-2)$ contains no vertex in
+$\{m-b-1,\ldots,m+2\}$, the first shot $(m+3,m+4)$ leaves $x\le m-b-1$ or $x\ge m+4$.
+Each subsequent shot advances both bounds by $1$, ending after $i=C-1$ with
+$x\le (m-b-1)+(b-1)=m-2$ or $x\ge C$.
 
-\key{Exception $(3,0)$} On these eleven vertices initialize a queue and a seen set with the full vertex set. For each dequeued $Z$, insert every unseen $N(Z\setminus\{i,j\})$ for $0\le i<j\le10$ into both. Smaller shots can be padded by monotonicity of $N$. Exhaustion gives 103 sets, all nonempty. Independently, the supplied Lean proof checks 30 nonempty masks. The initial set contains one, and every pair shot on any mask leads to a set containing a mask. This finite certificate closes the last case. \hfill$\square$
+\emph{Phase 2b: Shared right triangle ($b=0$).}
+Here $C=m+3$ and $m\ge 6$. Starting from $x\ge m$, apply the eight-shot sequence in
+Table~\ref{tab:b-zero}. After the eighth shot we again obtain $x\le m-2$ or $x\ge C$.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Shot pair & Upper bound on possible positions $x$ after movement \\
+\midrule
+$(m+1,m+2)$ & $m-1$ or $x\ge m+1$ \\
+$(C,C+1)$   & $m-2$ or $m\le x\le C+1$ \\
+$(C,C+1)$   & $m-3,\,m-1$ or $m\le x\le C$ \\
+$(m,C)$     & $m-4,\,m-2$ or $m\le x\le C$ \\
+$(m+1,m+2)$ & $x\le m-5$, $m-3,\,m-1,\,m+1,\,m+2$ or $x\ge C+1$ \\
+$(m+1,m+2)$ & $x\le m-4$, $m-2,\,m$ or $x\ge C$ \\
+$(m,C)$     & $x\le m-3,\,m-1$ or $x\ge C$ \\
+$(m-1,C)$   & $x\le m-2$ or $x\ge C$ \\
+\bottomrule
+\end{tabular}
+\caption{Eight-shot diamond and right-triangle decoupling for $b=0$ ($C=m+3$) starting
+from $x\ge m$, reaching the same post-phase bound $x\le m-2$ or $x\ge C$ as Phase~2a.}
+\label{tab:b-zero}
+\end{table}
+
+\emph{Phase 3: Common finish.}
+From $x\le m-2$ or $x\ge C$, shoot $(C,C+1)$ twice. The first shot leaves $x\le m-1$ or
+$x\in\{C,C+1\}$ (from $C+2$); the second eliminates $\{C,C+1\}$ and leaves only neighbors
+of $\{0,\ldots,m-1\}$. Since $m-1$ has no chord to $m+1$, this yields $x\le m$.
+Shoot $(i,i+1)$ for $i=m-1,m-2,\ldots,2$, leaving $x\le i$ at each step until $x\le 2$.
+Finally, shoot $(0,2)$ twice: the first shot leaves $\{0,2\}$ and the second clears
+the remaining triangle, achieving $Z=\emptyset$.
+\end{proof}
+
+\begin{remark}[Round count and Lean formalization]\label{rem:rounds}
+On $\Ftwo(4,1)$ ($m=6,C=10$), the schedule of Theorem~\ref{thm:win} takes $22$ rounds,
+which exact minimal-frontier BFS confirms is optimal (no $21$-round winning strategy
+exists); see Figure~\ref{fig:f2-phase}(b). In \texttt{F2Win.lean}, the formal proof
+prepends one harmless slack shot $(m,m+1)$ at the start of the return sweep to unify the
+post-cap bound as $x\le m+1$ ($23$ rounds on $\Ftwo(4,1)$).
+\end{remark}
+
+\section{Expansion Invariant}\label{sec:loss}
+
+\paragraph{Intuition before the proof.}
+When the two bridges are nearly balanced ($0\le a-b\le 2$), we must prove that no finite
+two-hunter strategy can ever empty the possible set. Let $U$ denote the set of possible
+positions immediately \emph{after} a shot and \emph{before} movement, and let $V=N(U)$.
+The next post-shot set is $V$ minus at most two vertices, so any invariant preserved under
+$U\mapsto V\setminus S$ ($|S|\le 2$) blocks capture forever.
+Exclude the four core vertices $\{m,m+1,m+2,m+3\}$ so that the left and right arms have
+vertex counts $L=a+2$ and $R=b+2$ (with $0\le L-R\le 2$).
+A naive size-only invariant $|U|\ge L+1$ works cleanly when $L-R\le 1$, because any set
+of size $L+1$ spills across the core or fills an arm enough to expand by at least $2$.
+When $L-R=2$, however, a completely full left arm ($|U|=L$) has $|V|=L+1$, which fails
+to grow by $2$. Lowering the size floor to $K=L$ while adding a single structural guard
+(forbidding $\{0,1\}\subseteq U$ when $|U|=L$) rules out the full left arm and closes
+the induction.
+
+Formally, define $K=L+1$ if $L-R\le 1$, and $K=L$ if $L-R=2$. We maintain the invariant
+\begin{equation}\label{eq:inv}
+|U|\ge K,
+\qquad\text{and}\qquad
+\bigl(L-R=2\ \wedge\ |U|=K\bigr)\implies \{0,1\}\not\subseteq U.
+\end{equation}
+After the first shot, $|U|\ge n-2 = L+R+2 > K$, so \eqref{eq:inv} holds initially.
+To preserve \eqref{eq:inv} after removing at most two vertices from $V=N(U)$, it suffices
+to prove that \eqref{eq:inv} implies $|V|\ge K+2$, and additionally $\{0,1\}\not\subseteq V$
+whenever $L-R=2$ and $|V|=K+2$.
+
+\begin{lemma}[Single-arm defect identity \tagprov{Lean}]\label{lem:arm}
+Consider one arm of length $\ell\in\{L,R\}$ ordered from its terminal end inward, with
+membership bits $u_0,\ldots,u_{\ell-1}\in\{0,1\}$ in $U$ and adjacent core bit
+$u_\ell=q\in\{0,1\}$. Let $x=\sum_{i=0}^{\ell-1}u_i$ and $y$ be the counts of arm vertices in
+$U$ and $V=N(U)$, respectively. Set $g=\max(u_0,u_1)$, $c=u_2$, and form the binary word
+\[
+W = (g,\,c,\,u_3,\ldots,u_\ell)
+\]
+ending in its last two bits $p,q$ (when $\ell=2$, $W=(g,q)$ with $p=g$ and $c=q$).
+Call a pair of entries $(1,0)$ two positions apart in $W$ a \emph{drop}.
+Then the arm defect $D=y-x-q$ satisfies
+\begin{equation}\label{eq:defect}
+D = c(1-u_0-u_1) + \#\{\text{drops in }W\}.
+\end{equation}
+In particular:
+\begin{enumerate}[label=(\roman*),leftmargin=2em,itemsep=2pt]
+\item $D\ge -1$, and $D=-1$ implies $x=\ell$ and $p=q=1$.
+\item If $D=0$ and $p=q=0$, then $x=0$.
+\item If $U$ omits at least one terminal vertex ($u_0+u_1\le 1$) and $V$ contains both,
+then $c=1$ and $D\ge 2-p-q$. Moreover, $D=0$ forces $p=q=1$ and $x=\ell-1$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Index the word $W=(w_1,w_2,\ldots,w_\ell)$ with $w_1=g$, $w_2=c$, and $w_i=u_i$ for
+$3\le i\le \ell$. When $\ell=2$, the word is $(g,q)$ with $c=q$, $x=u_0+u_1$, and
+$y=\max(u_1,q)+\max(u_0,q)$; direct evaluation over $(u_0,u_1,q)\in\{0,1\}^3$ gives
+$y-x-q=q(1-u_0-u_1)$ with zero drops, establishing \eqref{eq:defect}.
+
+For $\ell\ge 3$, the two terminal vertices have membership bits $\max(u_1,c)$ and
+$\max(u_0,c)$ in $V$. Each interior arm vertex $i\in\{2,\ldots,\ell-1\}$ has bit
+$\max(w_{i-1},w_{i+1})$ in $V$: vertex $2$ has neighbors $\{0,1,3\}$ (bit
+$\max(u_0,u_1,u_3)=\max(w_1,w_3)$), and each vertex $i\ge 3$ has neighbors
+$\{i-1,i+1\}$ (bit $\max(w_{i-1},w_{i+1})$).
+Using $\max(\alpha,\beta)-\beta=\mathbf{1}[\alpha=1,\beta=0]$ (the drop indicator) and
+summing over $i=2,\ldots,\ell-1$ gives
+\[
+\sum_{i=2}^{\ell-1} \max(w_{i-1},w_{i+1}) - \sum_{i=2}^{\ell-1} w_{i+1}
+= \#\{\text{drops in }W\}.
+\]
+Since $\sum_{i=2}^{\ell-1} w_{i+1} = \sum_{i=3}^{\ell} u_i = x - u_0 - u_1 - c + q$, adding the
+terminal bits yields
+\[
+y - x - q
+= \bigl(\max(u_1,c)+\max(u_0,c) - u_0 - u_1 - c\bigr) + \#\{\text{drops in }W\}
+= c(1-u_0-u_1) + \#\{\text{drops in }W\},
+\]
+because $\max(u_1,c)+\max(u_0,c)-u_0-u_1-c = c(1-u_0-u_1)$ for all
+$(u_0,u_1,c)\in\{0,1\}^3$.
+
+For the consequences, view $W$ as two interleaved parity subsequences ending at $p$ and
+$q$, starting at $g$ and $c$.
+\begin{enumerate}[label=(\roman*),leftmargin=2em,itemsep=2pt]
+\item The initial term $c(1-u_0-u_1)$ is at least $-1$, with equality iff $c=u_0=u_1=1$.
+Hence $D\ge -1$; equality forces $g=c=1$ and zero drops, so both parity subsequences stay
+at $1$, giving $x=\ell$ and $p=q=1$.
+\item Suppose $D=0$ and $p=q=0$. If $g=c=1$, both parity subsequences start at $1$ and end
+at $0$, requiring at least $2$ drops, so $D\ge -1+2=1$, impossible. Thus $c(1-u_0-u_1)\ge 0$.
+Any $1$ in $W$ would force a drop in its parity subsequence before reaching $0$, giving
+$D\ge 1$. Hence $W$ is all zeros and $x=0$.
+\item If $u_0+u_1\le 1$ and both terminal vertices lie in $V$, then
+$\max(u_0,c)=\max(u_1,c)=1$ forces $c=1$, so the initial term is $1-u_0-u_1\ge 0$.
+In the parity subsequence starting at $c=1$, ending at $0$ costs at least $1$ drop.
+In the parity subsequence starting at $g=\max(u_0,u_1)$, either $g=1$ (ending at $0$
+costs $1$ drop) or $g=0$ (meaning $u_0=u_1=0$, so the initial term contributes $+1$).
+Each zero among $\{p,q\}$ therefore contributes at least $1$ to $D$, yielding
+$D\ge 2-p-q$. If $D=0$, then $p=q=1$, the initial term is $0$ (so $u_0+u_1=1$ and $g=1$),
+and there are no drops, forcing all bits after $\{u_0,u_1\}$ to be $1$ and hence $x=\ell-1$.
+\end{enumerate}
+\end{proof}
+
+\begin{lemma}[Core growth formula \tagprov{Lean}]\label{lem:core}
+Denote the core membership bits of $U$ on $\{m,m+1,m+2,m+3\}$ by $q,r,s,t$ from left to
+right, and let $p,p'$ be the penultimate bits of the left and right arm words, with
+defects $D_L,D_R$ (where $t$ plays the role of $q$ on the right arm).
+Set $w=|U|$ and $\Delta=|V|-w$. Then
+\begin{equation}\label{eq:delta}
+\Delta = D_L + D_R +
+\begin{cases}
+p+p'+2\max(q,t) & \text{if } r+s=0,\\
+2+\max(q,t)     & \text{if } r+s=1,\\
+2               & \text{if } r+s=2.
+\end{cases}
+\end{equation}
+In particular, $D_L+p\ge 0$ and $D_R+p'\ge 0$.
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{lem:arm}, the arm contributions to $|V|-|U|$ are $D_L+q$ and $D_R+t$.
+Counting the four core vertices in $V$ and subtracting $q+r+s+t$ removes $q+t$ and leaves
+$|\{m,m+1,m+2,m+3\}\cap V| - (r+s)$.
+In the diamond $P_4^2$, vertex $m$ sees $\{m-1,m+1,m+2\}$ (plus the left-triangle chord
+neighbor $0$ when $a=0$, already captured by $p=\max(u_0,u_1)$ for $\ell=2$), giving
+bit $\max(p,r,s)$.
+Vertices $m+1$ and $m+2$ each see $\{m,m+3\}$ plus the other middle vertex, giving bits
+$\max(q,s,t)$ and $\max(q,r,t)$.
+Symmetrically, vertex $m+3$ sees $\{m+1,m+2,m+4\}$ (plus the right-triangle chord
+neighbor $C+2$ when $b=0$, already captured by $p'$), giving bit $\max(r,s,p')$.
+Evaluating the sum of these four bits minus $r+s$ for $r+s\in\{0,1,2\}$ yields
+\eqref{eq:delta}. Finally, $D_L+p\ge 0$ follows from Lemma~\ref{lem:arm}(i), since
+$D_L=-1$ forces $p=1$; symmetrically $D_R+p'\ge 0$.
+\end{proof}
+
+\begin{theorem}[Balanced-arm lower bound \tagprov{Lean}]\label{thm:loss}
+If $0\le a-b\le 2$, then $h(\Ftwo(a,b))=3$.
+\end{theorem}
+
+\begin{proof}
+Assume $U$ satisfies \eqref{eq:inv}, with $w=|U|\ge K$ and $n=L+R+4$.
+We first show $|V|=w+\Delta\ge K+2$ by cases on $r+s$.
+
+\emph{Case $r+s=0$.}
+If $q+t>0$, then $\max(q,t)=1$ and Lemma~\ref{lem:core} gives
+$\Delta=(D_L+p)+(D_R+p')+2\ge 2$.
+If $q=t=0$, then $D_L+p=0$ forces the left arm empty by Lemma~\ref{lem:arm}(i)--(ii)
+(since $D_L=-1$ would require $q=1$), and similarly $D_R+p'=0$ forces the right arm empty.
+Since $w\ge K>0$, at least one arm is nonempty, so $\Delta\ge 1$.
+If $\Delta=1$, one arm is empty and $q=r=s=t=0$, so $w\le L$. Because $w\ge K$, this is
+possible only if $L-R=2$, $w=L$, and the left arm is completely full, contradicting
+$\{0,1\}\not\subseteq U$ in \eqref{eq:inv}. Thus $\Delta\ge 2$.
+
+\emph{Case $r+s=1$.}
+Here $\Delta = D_L+D_R+2+\max(q,t)$. If at most one defect is $-1$, then either both
+defects are nonnegative ($\Delta\ge 2$), or one is $-1$ (forcing $\max(q,t)=1$ by
+Lemma~\ref{lem:arm}(i) and giving $\Delta\ge -1+0+2+1=2$).
+If $D_L=D_R=-1$, then both arms are full and $q=t=1$, so $w=n-1$ and $\Delta=1$, giving
+$|V|=n\ge K+2$ since $R\ge 2$.
+
+\emph{Case $r+s=2$.}
+Here $\Delta = D_L+D_R+2\ge 2$ unless some defect equals $-1$.
+If $D_L=D_R=-1$, then $w=n$ and $|V|=n\ge K+2$.
+If exactly one defect is $-1$, then $\Delta\ge 1$ and the corresponding arm is full with
+its adjacent core bit equal to $1$, so $w\ge R+3\ge K+1$, giving $|V|\ge K+2$.
+Moreover, when $L-R=2$ (so $K=L=R+2$), equality $|V|=K+2$ in this subcase forces
+$w=R+3$, $\Delta=1$, the right arm full with $t=1$, the left arm empty, and $q=0$;
+in particular $V$ contains neither $0$ nor $1$.
+
+\emph{Tight boundary ($L-R=2$, $w=L$, $\Delta=2$).}
+It remains to verify $\{0,1\}\not\subseteq V$ whenever $L-R=2$, $w=L$, and $\Delta=2$.
+Suppose for contradiction that $\{0,1\}\subseteq V$. Since $U$ satisfies \eqref{eq:inv},
+$u_0+u_1\le 1$, so Lemma~\ref{lem:arm}(iii) gives $D_L\ge 2-p-q$, and $D_L=0$ forces
+left arm count $L-1$ together with $p=q=1$.
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt]
+\item If $r+s=0$, then $\Delta = (D_L+p)+(D_R+p')+2\max(q,t) \ge 2-q+2\max(q,t)+(D_R+p')$.
+Equality at $\Delta=2$ forces $q=t=0$ and $D_R+p'=0$. Then the right arm is empty, so
+$w=L$ forces a full left arm, contradicting $u_0+u_1\le 1$.
+\item If $r+s=1$, then $\Delta = D_L+D_R+2+\max(q,t)$. If $q=t=0$, then $D_L\ge 2-p\ge 1$
+and $D_R\ge 0$, giving $\Delta\ge 3$. Otherwise $\max(q,t)=1$, so $\Delta=2$ forces
+$D_L+D_R=-1$. Since $D_L\ge 0$ (as $u_0+u_1\le 1$), we must have $D_L=0$ and $D_R=-1$;
+then the left arm count ($L-1$) plus $q=1$ and $r+s=1$ already gives $w\ge L+1>L$.
+\item If $r+s=2$, then $D_R=-1$ would give $w\ge R+3=L+1>L$. Hence $D_R\ge 0$, so
+$\Delta=D_L+D_R+2=2$ forces $D_L=0$, again giving $w\ge (L-1)+1+2>L$.
+\end{itemize}
+Every branch yields a contradiction, completing the induction. Thus no two-hunter
+strategy empties $U$, and $h(\Ftwo(a,b))=3$ by Proposition~\ref{prop:geom}(iii).
+\end{proof}
+
+\section{The Exceptional Pair}\label{sec:small}
+
+Theorems~\ref{thm:win} and~\ref{thm:loss} settle every ordered pair $(a,b)$ with $a\ge b$
+except the single finite instance $(a,b)=(3,0)$.
+Why does the gap condition $a-b\ge 3$ fail here? On $\Ftwo(3,0)$ ($m=5$, $C=8$, $n=11$),
+the right triangle shares vertex $8$ with the central diamond, and the left arm has only
+$L=5$ vertices. Attempting the eight-shot decoupling of Table~\ref{tab:b-zero} pushes
+recontamination backward to $m-4=1$ on shot~4, immediately re-entering the left triangle
+before the right cap finishes. No alternative two-hunter strategy recovers from this
+compression.
+
+\begin{proposition}[Finite lower bound at $(3,0)$ \tagprov{Lean, verified script}]\label{prop:small}
+$h(\Ftwo(3,0))=3$.
+\end{proposition}
+
+\begin{proof}
+We give two independent finite certificates on the $11$-vertex graph $\Ftwo(3,0)$.
+First, by monotonicity of $N$, any shot of size less than $2$ can be padded to a pair
+without enlarging subsequent possible sets. Running breadth-first search from the full
+vertex set $Z_0=\{0,\ldots,10\}$ under all $\binom{11}{2}=55$ pair transitions
+$Z\mapsto N(Z\setminus\{i,j\})$ exhausts exactly $103$ reachable subsets, all nonempty
+(\texttt{check\_expansion.py}).
+Second, retaining only inclusion-minimal subsets at each frontier yields a closed
+antichain $\mathcal{M}$ of $30$ nonempty masks (\texttt{boundary\_check.py}): the full
+set contains a mask in $\mathcal{M}$, and for every $M\in\mathcal{M}$ and every pair
+$S\subseteq\{0,\ldots,10\}$ of size $2$, the image $N(M\setminus S)$ contains some
+$M'\in\mathcal{M}$. This $30$-mask certificate is checked directly inside the Lean~4.36.0
+kernel (\texttt{F2Small.lean}), proving $\neg\mathrm{Wins}(\Ftwo(3,0),2)$ without
+external computation. By Proposition~\ref{prop:geom}(iii), $h(\Ftwo(3,0))=3$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main} and Corollary~\ref{cor:osc}]
+By reflection symmetry (\texttt{F2Reflect.lean}), $\Ftwo(a,b)\cong\Ftwo(b,a)$, so we
+may assume $a\ge b$.
+If $a-b\le 2$, then $h(\Ftwo(a,b))=3$ by Theorem~\ref{thm:loss}.
+If $a-b\ge 3$ and $a\le 3$, then necessarily $(a,b)=(3,0)$, where $h(\Ftwo(3,0))=3$ by
+Proposition~\ref{prop:small}.
+In all remaining cases $a\ge 4$ and $a-b\ge 3$, so $h(\Ftwo(a,b))=2$ by
+Theorem~\ref{thm:win}.
+Corollary~\ref{cor:osc} follows immediately by evaluating Theorem~\ref{thm:main} on
+$(j+2,j)$ ($|a-b|=2$, $h=3$), $(j+3,j)$ ($j+3\ge 4$ and $|a-b|=3$, $h=2$), and
+$(j+3,j+1)$ ($|a-b|=2$, $h=3$) for every $j\ge 1$.
+\end{proof}
+
+\section{Formal Verification}\label{sec:verify}
+
+The entire classification of $\Ftwo(a,b)$ is formalized in standalone Lean~4.36.0
+(\texttt{Init} only, zero Mathlib dependencies, zero \texttt{sorry}, zero
+\texttt{native\_decide}) across eight modules totaling $7{,}586$ lines ($733$ lines for
+the $\Ftwo$ modules atop the $6{,}853$-line core game library in
+\texttt{HunterNumberInterval.lean})~\citep{moura2021lean4,roberts2026hunter}.
+Table~\ref{tab:lean} maps each manuscript result to its exact Lean module, declaration
+name, and verified axiom footprint.
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Manuscript result & Lean module (lines) & Lean declaration & Scope \\
+\midrule
+Theorem~\ref{thm:main} & \texttt{F2Classification.lean} (62) & \texttt{F2Win.classification} & All $a,b,k\in\mathbb{N}$ \\
+Corollary~\ref{cor:osc} & \texttt{F2Classification.lean} (62) & \texttt{F2Win.alternation} & All $j\ge 1$ ($\neg\mathrm{Wins}_2,\mathrm{Wins}_2,\neg\mathrm{Wins}_2$) \\
+Prop.~\ref{prop:geom}(i) & \texttt{F2Unit.lean} (33) & \texttt{F2Win.unit} & Unit interval embedding \\
+Prop.~\ref{prop:geom}(iii) & \texttt{F2Bounds.lean} (71) & \texttt{F2Win.one}, \texttt{F2Win.three} & $2\le h(\Ftwo(a,b))\le 3$ \\
+Theorem~\ref{thm:win} & \texttt{F2Win.lean} (179) & \texttt{F2Win.wins} & $a\ge 4,\;a\ge b+3$ \\
+Lemma~\ref{lem:arm} & \texttt{F2Loss.lean} (282) & \texttt{F2Loss.arm} & Single-arm defect bounds (i)--(iii) \\
+Lemma~\ref{lem:core} & \texttt{F2Loss.lean} (282) & \texttt{F2Loss.expansion} (priv.) & Core growth bounds (inequality form) \\
+Theorem~\ref{thm:loss} & \texttt{F2Loss.lean} (282) & \texttt{F2Loss.losing} & $0\le a-b\le 2$ \\
+Prop.~\ref{prop:small} & \texttt{F2Small.lean} (86) & \texttt{F2Win.small} & $30$-mask kernel invariant \\
+Reflection & \texttt{F2Reflect.lean} (20) & \texttt{F2Win.reflect} & $\Ftwo(a,b)\cong\Ftwo(b,a)$ \\
+\bottomrule
+\end{tabular}
+\caption{Verification map linking each paper claim to its Lean~4.36.0 module and
+declaration under namespace \texttt{HunterNumberInterval}. Every declaration depends
+strictly on the standard Lean axioms \texttt{[propext, Classical.choice, Quot.sound]}
+(\texttt{verify\_f2.py}), with zero \texttt{sorry} and zero \texttt{native\_decide}.
+Lemmas~\ref{lem:arm} and~\ref{lem:core} give human-readable equality expositions of the
+inequality bounds formalized in \texttt{F2Loss.arm} and \texttt{F2Loss.expansion}
+(\texttt{F2Loss.jump\_bound}).
+Proposition~\ref{prop:geom}(ii) ($\mh=3$) uses \citet[Theorem~4]{dissaux2025hunters}
+externally and $\omega(\Ftwo(a,b))=3$ is proved directly from the interval model; neither
+is part of the Lean statement.}
+\label{tab:lean}
+\end{table}
+
+Running \texttt{python3 verify\_f2.py} builds all eight modules from scratch in an empty
+temporary directory with Lean~4.36.0, rejects any occurrence of \texttt{sorry},
+\texttt{admit}, \texttt{native\_decide}, \texttt{axiom}, \texttt{unsafe}, or
+\texttt{implemented\_by} in the \texttt{F2*} files, and confirms that
+\texttt{\#print axioms} on \texttt{HunterNumberInterval.\allowbreak F2Win.classification}
+outputs strictly \texttt{[propext, Classical.choice, Quot.sound]}.
+Two independent zero-dependency Python verifiers reconstruct $\Ftwo(a,b)$ directly from
+interval intersections: \texttt{check\_expansion.py} exhaustively checks all $66$ ordered
+pairs with $n\le 18$ and tests $643{,}599$ post-shot invariant instances, while
+\texttt{boundary\_check.py} independently regenerates the $30$-mask antichain for
+$\Ftwo(3,0)$ and verifies exact BFS capture lengths for $0\le a,b\le 5$.
+
+\section{Related Work}\label{sec:related}
+
+\paragraph{Hunters and Rabbit and graph searching.}
+The Hunters and Rabbit game was introduced by \citet{abramovskaya2016hunters}, who
+determined the exact hunter number of grids and established logarithmic bounds on trees;
+subsequent work by \citet{gruslys2015mouse} tightened the tree constants to
+$\Theta(\log n)$. Within the broader taxonomy of guaranteed graph searching surveyed by
+\citet{fomin2008annotated}, the mandatory-move rule distinguishes Hunters and Rabbit
+from classical edge and node searching, where a fugitive may remain stationary.
+
+\paragraph{Monotonicity and interval graphs.}
+In classical edge searching, \citet{lapaugh1993recontamination} proved that
+recontamination never lowers the minimum number of searchers.
+\citet{dissaux2025hunters} showed that Hunters and Rabbit behaves fundamentally
+differently: on connected interval graphs (and hence unit interval graphs, characterized
+as indifference graphs by \citet{roberts1969indifference}), the monotone hunter number
+$\mh(G)$ is completely characterized by simplicial vertices in maximum cliques, whereas
+non-monotone strategies can beat $\mh(G)$ by $1$.
+Our family $\Ftwo(a,b)$ sharpens this separation by showing that within unit interval
+graphs of fixed clique number $3$ and fixed $\mh=3$, single-edge bridge subdivisions
+oscillate $h$ between $\omega$ and $\omega-1$ infinitely often.
+
+\paragraph{Formalized combinatorics.}
+Interactive theorem provers such as Lean~4~\citep{moura2021lean4} allow pursuit-evasion
+invariants and finite state-space certificates to be checked directly inside a minimal
+trusted kernel. The companion formalization in \citet{roberts2026hunter} uses the same
+\texttt{Init}-only Lean~4.36.0 game semantics to establish sharp path-power phase
+transitions, a universal $4$-round strategy on split interval graphs, and the light-cone
+family $F_1(\omega;a,b)$, which rules out any finite forbidden induced subgraph
+characterization of $h(G)\le\omega-1$.
+
+\section{Conclusion and Discussion}\label{sec:conclusion}
+
+We have determined the exact hunter number of the two-bridge unit interval family
+$\Ftwo(a,b)$ for all $a,b\ge 0$: two hunters win precisely when $\max(a,b)\ge 4$ and
+$|a-b|\ge 3$, and three hunters are required otherwise.
+Beyond giving a closed-form threshold with an isolated finite exception at $(3,0)$, the
+classification demonstrates a structural obstruction for the non-monotone hunter number on
+unit interval graphs: $h(G)$ is not monotone under edge subdivision, even when every
+intermediate graph stays within the class of unit interval graphs with constant clique
+number $\omega=3$ and constant monotone hunter number $\mh=3$.
+Combined with the light-cone family $F_1(\omega;a,b)$ in the same formal
+archive~\citep{roberts2026hunter}, these results show that any characterization of
+$h(G)=\omega(G)-1$ on interval graphs must capture global metric balance between distant
+substructures rather than purely local clique or forbidden-subgraph patterns.
+
+Two natural open problems follow directly from this work.
+First, the computational complexity of deciding whether $h(G)=\omega(G)-1$ on general
+interval graphs (or even unit interval graphs) remains open, as posed by
+\citet{dissaux2025hunters}; our exact threshold on $\Ftwo(a,b)$ suggests that a
+polynomial-time algorithm, if one exists, must track global distance differences across
+non-simplicial maximum cliques.
+Second, extending the bridge-subdivision oscillation phenomenon to arbitrary clique
+numbers $\omega\ge 4$ (replacing the end triangles with $K_\omega$ cliques and the
+central diamond with $P_{\omega+1}^{\omega-1}$) would test whether the sharp threshold
+$|a-b|\ge 3$ and finite exception structure persist or scale with $\omega$.
 
 \section*{Authorship, AI-Agent Role, and Reproducibility Disclosure}
-\small
-Josh Roberts authored this work, defined the problem scope, exercised mathematical judgment and discrimination over candidate families, rejected incomplete boundary hypotheses (including the naive gap-only threshold refuted by the exceptional $(3,0)$ instance), and verified the final claims and release artifacts. Automated AI research assistants supported proof exploration, Lean~4.36.0 formalization, and independent verification scripting under mechanical oracle adjudication. Every formalized statement is checked directly by the Lean~4.36.0 kernel (\texttt{Init} only, zero Mathlib, zero \texttt{sorry}, zero \texttt{native\_decide}, strictly standard axioms \texttt{[propext, Classical.choice, Quot.sound]}) via \texttt{verify\_f2.py}, cross-checked by independent Python verifiers (\texttt{check\_expansion.py}, \texttt{boundary\_check.py}). The monotone hunter number corollary uses [1, Theorem~4] separately and is outside the Lean statement. This preprint has not undergone external peer review, makes no claim of resolving the general interval graph complexity question, and is archived alongside the full code and proofs under the repository's existing MIT License.
 
-\topic{References}
-[1] T. Dissaux, F. Fioravantes, H. Gahlawat and N. Nisse. \emph{Further results on the Hunters and Rabbit game through monotonicity}. Information and Computation 305 (2025), 105302; \texttt{arXiv:2309.16533}.
+Josh Roberts is the sole author of this manuscript and takes full scholarly responsibility
+for its problem formulation, mathematical claims, and archival release, following Quake's
+\emph{Picasso Principle}~\citep{quake2026picasso}. During development, the author
+exercised explicit evaluative discrimination over candidate conjectures and draft
+artifacts: rejecting a naive gap-only characterization ($|a-b|\ge 3$ without
+$\max(a,b)\ge 4$) once exact BFS and the $30$-mask invariant showed that $\Ftwo(3,0)$
+requires three hunters; keeping the monotone clearing corollary of
+\citet[Theorem~4]{dissaux2025hunters} explicitly external to the Lean statement rather
+than conflating monotone and unrestricted game semantics; and auditing boundary
+transitions at $t\in\{4,5,6\}$ and the length-two arm case $\ell=2$ across both prose and
+code.
+
+Automated AI research assistants supported proof-strategy exploration, Lean~4.36.0
+formalization, verification scripting, vector figure generation, and primary \LaTeX{}
+drafting under author direction. No mathematical claim rests on unverified AI output:
+every theorem, lemma, and proposition tagged \tagprov{Lean} is adjudicated directly by
+the Lean~4.36.0 kernel (\texttt{Init} only, zero Mathlib, zero \texttt{sorry}, zero
+\texttt{native\_decide}, axioms \texttt{[propext, Classical.choice, Quot.sound]}) via
+\texttt{verify\_f2.py}, and independently cross-checked against interval-intersection
+implementations in \texttt{check\_expansion.py}, \texttt{boundary\_check.py}, and
+\texttt{paper/make\_figures.py}.
+
+This preprint has not undergone external peer review and makes no claim of resolving the
+general complexity of the hunter number on interval graphs. All Lean~4.36.0 proofs and
+Python verification scripts (\texttt{verify\_f2.py}, \texttt{check\_expansion.py},
+\texttt{boundary\_check.py}) are publicly archived under the MIT License in Zenodo release
+\texttt{v2.0.0} (Version DOI \texttt{10.5281/zenodo.25381737}; Concept DOI
+\texttt{10.5281/zenodo.25108739})~\citep{roberts2026hunter}, while the revised manuscript
+sources, bibliography, vector figures, and figure generator
+(\texttt{paper/make\_figures.py}) are maintained on the \texttt{main} branch of
+\href{https://github.com/jrobert1430-cyber/hunter-number-interval}{\texttt{github.com/\allowbreak jrobert1430-cyber/\allowbreak hunter-number-interval}}
+under Concept DOI \texttt{10.5281/zenodo.25108739}.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
 \end{document}
