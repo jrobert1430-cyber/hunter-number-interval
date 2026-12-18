@@ -1,19 +1,23 @@
 cff-version: 1.2.0
-title: "Non-Monotone Hunter Number on Interval and Unit Interval Graphs: Exact Phase Transitions, Split Interval Graphs, and Universal Light-Cone Families"
-message: "If you use this formal proof or verification artifact, please cite it as below."
+title: "Non-Monotone Hunter Number on Interval and Unit Interval Graphs: Exact F₂ Classification, Path-Power Phase Transitions, and Universal Light-Cone Families"
+message: "If you use this formal proof, manuscript, or verification artifact, please cite it as below."
 type: software
-version: "1.0.0"
+version: "2.0.0"
+doi: "10.5281/zenodo.25108739"
+repository-code: "https://github.com/jrobert1430-cyber/hunter-number-interval"
 authors:
   - given-names: "Josh"
     family-names: "Roberts"
     orcid: "https://orcid.org/0009-0005-6232-3934"
     affiliation: "Independent Researcher"
-date-released: "2026-12-10"
+date-released: "2026-12-18"
 license: MIT
 keywords:
   - hunters and rabbit game
+  - hunter number
   - interval graphs
   - unit interval graphs
+  - bridge subdivision oscillation
   - split graphs
   - pursuit-evasion games
   - Lean 4

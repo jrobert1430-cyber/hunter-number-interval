@@ -1,0 +1,137 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1.04in,top=1.03in,bottom=1.04in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,microtype,xcolor}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[hidelinks]{hyperref}
+\definecolor{ink}{HTML}{152C40}
+\definecolor{sea}{HTML}{09665F}
+\pagestyle{plain}
+\raggedbottom
+\setlength\parindent{0pt}
+\setlength\parskip{5pt}
+\newcommand{\topic}[1]{\par\medskip{\large\sffamily\bfseries\color{sea}#1}\par\nobreak}
+\newcommand{\headline}[1]{{\LARGE\bfseries\color{ink}#1\par}\smallskip}
+\newcommand{\byline}[1]{{\normalsize\color{ink}#1\par}\medskip}
+\newcommand{\key}[1]{\textbf{\color{sea}#1.}\enspace}
+\newcommand{\word}[1]{\mathtt{#1}}
+\DeclareMathOperator{\tr}{tr}
+\begin{document}
+\color{ink}
+\headline{An exact hunter number that oscillates under bridge subdivision}
+\byline{\textbf{Josh Roberts}\quad (Independent Researcher, ORCID: \texttt{0009-0005-6232-3934}) \hfill 18 December 2026\\
+{\small Release \texttt{v2.0.0} \textperiodcentered{} Repository: \url{https://github.com/jrobert1430-cyber/hunter-number-interval} \textperiodcentered{} Concept DOI: \texttt{10.5281/zenodo.25108739}}}
+\key{Abstract} We determine the hunter number of a two-parameter family of unit interval graphs. Two hunters win precisely when the longer bridge has length at least four and exceeds the shorter by at least three. The proof combines a moving shot schedule, an expansion inequality with a boundary condition, and one finite exception. The answer alternates between three and two indefinitely under single subdivisions, even though the monotone hunter number stays three.
+
+\topic{1 \quad The game and the family}
+A rabbit starts at an unknown vertex. Each round the hunters shoot at most $k$ vertices simultaneously. An unhit rabbit must move along one edge. A winning strategy is a fixed finite list of shots that guarantees capture. The least such budget is $h(G)$. If $Z$ is the set of possible positions before a shot $S$, the next set is $N(Z\setminus S)$, where $N$ is the union of open neighborhoods.
+
+For integers $a,b\ge0$, set $m=a+2$, $C=m+3+b$. Let $F_2(a,b)$ be the path on $0,\ldots,C+2$ in this order, with extra edges $\{i,i+2\}$ for $i=0,m,m+1,C$. This gives two end triangles joined by paths of lengths $a,b$ to the ends of a four-vertex diamond. Length zero identifies the corresponding endpoints.
+
+\key{Theorem} By reflection take $a\ge b$. Then
+\[
+ h(F_2(a,b))=\begin{cases}
+ 2& a\ge4\text{ and }a-b\ge3,\\
+ 3& \text{otherwise}.
+ \end{cases}
+\]
+For every $n\ge1$ the sequence $(n+2,n),(n+3,n),(n+3,n+1)$ gives $3,2,3$. Each step subdivides a bridge once. The last pair starts the next sequence.
+
+\key{Geometry} Place closed intervals of length four with successive left endpoint gaps $1,3$, then $a$ gaps of three, then $2,2,2$, then $b$ gaps of three, then $3,1$. Exactly the specified distance-two pairs intersect among nonconsecutive vertices. The clique number is three. The maximum clique $\{m,m+1,m+2\}$ has no simplicial vertex. Vertex $m$ has nonadjacent neighbors $m-1,m+2$, and each of $m+1,m+2$ sees both $m,m+3$. Thus the interval graph theorem of Dissaux et al.\ [1, Theorem 4] gives monotone hunter number three. Here monotonicity uses the clearing rule of [1]. When a previously cleared vertex becomes possible again after a later move, it must be shot in the next round.
+
+\key{Basic bounds} With one shot at least two positions on the left triangle remain possible before each round by induction. Three hunters sweep consecutive triples from left to right. No surviving rabbit crosses the sweep because edges span at most two places. It remains to decide when two suffice.
+\newpage
+\topic{2 \quad A schedule for the long bridge}
+Assume $m\ge6$ and $m\ge b+5$. Each row below gives a shot and an upper bound on the possible set after movement. Bounds are intersected with the vertex set. Each follows by removing the shot from the preceding bound and taking neighbors.
+
+Shoot $(0,2)$ twice. The first makes $1$ impossible, the second leaves $x\ge2$. Shoot $(i,i+1)$ for $i=2,\ldots,m-1$, leaving $x\ge i+1$ each time. Now $x\ge m$.
+
+\key{Case $b>0$} Define
+\[
+ F(t)=\{x:x\in\{t-4,t-2,t\}\ \text{or}\ x+t\le5\ \text{or}\ x\ge m+3\}.
+\]
+\begin{center}\small
+\begin{tabular}{ll}\toprule
+Shot & Possible position $x$ after movement\\\midrule
+$(m+1,m+2)$ & $m-1$ or $x\ge m+1$\\
+$(m+1,m+3)$ & $m-2,m,m+1$ or $x\ge m+3$\\
+$(m+1,m+4)$ & $m-3,m-1,m+1,m+2$ or $x\ge m+4$\\
+$(m+1,m+2)$ & $x\in F(m)$\\\bottomrule
+\end{tabular}
+\end{center}
+Shoot $(t,m+3)$ for $t=m,m-1,\ldots,m-b-1$. Each step maps $F(t)$ into $F(t-1)$. The two remaining isolated points move one step either way, except for the chord between $0$ and $2$. At $t=6$ a jump to $0$ is covered by $x+(t-1)\le5$. At $t=5$ a jump from $0$ to $2$ lands at $(t-1)-2$. At $t=4$ that jump falls in $x\le 6-t$. The right portion returns no farther left than $m+3$.
+
+We reach $F(m-b-2)$ with $m-b-2\ge3$. Shoot $(i,i+1)$ for $i=m+3,\ldots,C-1$. After the first shot $x\le m-b-1$ or $x\ge m+4$. Each subsequent shot advances both bounds by one. We obtain $x\le m-2$ or $x\ge C$.
+
+\key{Case $b=0$} Here $C=m+3$. Use the following eight shots from $x\ge m$.
+\begin{center}\small
+\begin{tabular}{ll}\toprule
+Shot & Possible position $x$ after movement\\\midrule
+$(m+1,m+2)$ & $m-1$ or $x\ge m+1$\\
+$(C,C+1)$ & $m-2$ or $m\le x\le C+1$\\
+$(C,C+1)$ & $m-3,m-1$ or $m\le x\le C$\\
+$(m,C)$ & $m-4,m-2$ or $m\le x\le C$\\
+$(m+1,m+2)$ & $x\le m-5$, $m-3,m-1,m+1,m+2$ or $x\ge C+1$\\
+$(m+1,m+2)$ & $x\le m-4$, $m-2,m$ or $x\ge C$\\
+$(m,C)$ & $x\le m-3$, $m-1$ or $x\ge C$\\
+$(m-1,C)$ & $x\le m-2$ or $x\ge C$\\\bottomrule
+\end{tabular}
+\end{center}
+\key{Common finish} Shoot $(C,C+1)$ twice, first leaving $x\le m-1$ or $x\in\{C,C+1\}$, then $x\le m+1$. Shoot $(i,i+1)$ for $i=m,m-1,\ldots,2$ to leave $x\le i$ each time. Two shots of $(0,2)$ clear the last triangle.
+\newpage
+\topic{3 \quad An expansion invariant for short differences}
+Suppose $a-b\le2$. Excluding the four core vertices, the left and right arms have lengths $L=a+2$, $R=b+2$ in vertices. Let $U$ be the possible set just after a shot, before movement, and $V=N(U)$. The next such set is $V$ minus at most two vertices. Set $K=L+1$ for $L-R\le1$, and $K=L$ otherwise. We maintain
+\[
+ |U|\ge K,\qquad L-R=2,\ |U|=K\ \Longrightarrow\ \{0,1\}\not\subseteq U.
+\]
+Initially $|U|\ge L+R+2>K$. It suffices to show $|V|\ge K+2$, with a missing left terminal vertex in $V$ when $L-R=2$ and equality holds.
+
+\key{One arm} For an arm of length $h$ write $u_0,\ldots,u_{h-1}$ for the membership bits in $U$ from the terminal end inward and $u_h=q$ for the adjacent core bit. Let $x,y$ count arm vertices in $U,V$. Set $g=\max(u_0,u_1)$, $c=u_2$, and form the word $g,c,u_3,\ldots,u_h$ with last two bits $p,q$. When $h=2$ this is just $g,q$. A drop is a pair $1,0$ two places apart. We have
+\[
+ D=y-x-q=c(1-u_0-u_1)+\#\{\text{drops in the word}\}.
+\]
+Indeed the terminal bits of $V$ are $\max(u_1,c),\max(u_0,c)$. For every subsequent arm vertex, subtracting the right neighboring bit from the maximum of the two neighboring word bits counts exactly a drop.
+
+\key{Consequences} (i) $D\ge-1$, and $D=-1$ forces $x=h$, $p=q=1$. Both parity subsequences start at one and have no drops.
+
+(ii) $D=0$ with $p=q=0$ forces $x=0$. If $g=c=1$, both parities must drop, costing two. Otherwise the initial term is nonnegative and any one must eventually drop.
+
+(iii) If $U$ misses one or both terminal vertices and $V$ contains both, then $c=1$ and $D\ge2-p-q$. Each final zero requires a drop or an initial zero paid for by the first term. Equality $D=0$ forces $p=q=1$, exactly one terminal vertex in $U$, and no drops, hence $x=h-1$.
+
+\key{Combining the arms} Denote the core bits by $q,r,s,t$ from left to right and the inward word bits by $p,p'$. Use $t$ as the right arm's core bit. Put $w=|U|$, $n=L+R+4$ and $\Delta=|V|-w$. Counting core vertices in $V$ and subtracting $r+s$ gives
+\[
+ \Delta=D_L+D_R+
+ \begin{cases}
+ p+p'+2\max(q,t)&r+s=0,\\
+ 2+\max(q,t)&r+s=1,\\
+ 2&r+s=2 .
+ \end{cases}
+\]
+In particular $D_L+p$ and $D_R+p'$ are nonnegative by (i).
+\newpage
+\topic{4 \quad Boundary cases and the exceptional graph}
+Assume $w\ge K$ with the stated invariant. We first bound the size of $V$.
+
+\key{No middle vertex} If $r+s=0$ and $q+t>0$, then $\Delta\ge2$. In the remaining case $q=t=0$, a zero contribution $D_L+p$ or $D_R+p'$ forces its arm empty by (i) and (ii). Thus $\Delta\ge1$, and $\Delta=1$ would require $w\le L$. This is possible only if $L-R=2$, $w=L$ and the left arm is full, violating the invariant.
+
+\key{One middle vertex} If $r+s=1$, then $\Delta\ge2$ unless both defects equal $-1$. Indeed one such defect implies $\max(q,t)=1$. Two give $w=n-1$ and $\Delta=1$.
+
+\key{Both middle vertices} For $r+s=2$ we have $\Delta\ge2$ unless some defect is $-1$. Two yield $w=n$ and $\Delta=0$. Exactly one gives $w\ge R+3\ge K+1$ and $\Delta\ge1$. When $L-R=2$, equality $|V|=K+2$ in this last case forces $w=R+3$ with the right arm full, $t=1$, left arm empty and $q=0$. Hence $V$ misses both left terminal vertices.
+
+\key{The tight boundary} It remains to treat $L-R=2$, $w=L$, $\Delta=2$. Suppose $V$ contains both left terminal vertices. By (iii), $D_L\ge2-p-q$. If $D_L=0$ then the left count is $L-1$ and $p=q=1$.
+\begin{itemize}\setlength{\itemsep}{3pt}
+\item If $r+s=0$, then $\Delta\ge2-q+2\max(q,t)+D_R+p'$. Equality at two requires $q=t=0$ and $D_R+p'=0$. The right arm is empty, forcing a full left arm.
+\item If $r+s=1$ and $q=t=0$, then $\Delta\ge3$. Otherwise $\Delta=2$ forces $D_L=0$, $D_R=-1$. The left count together with $q$ and $r+s$ already exceeds $L$.
+\item If $r+s=2$, then $D_R=-1$ would give $w\ge R+3>L$. Thus $\Delta=2$ requires $D_L=0$, again giving $w>L$.
+\end{itemize}
+These contradictions complete the induction. Two hunters cannot empty the set.
+
+\key{Exception $(3,0)$} On these eleven vertices initialize a queue and a seen set with the full vertex set. For each dequeued $Z$, insert every unseen $N(Z\setminus\{i,j\})$ for $0\le i<j\le10$ into both. Smaller shots can be padded by monotonicity of $N$. Exhaustion gives 103 sets, all nonempty. Independently, the supplied Lean proof checks 30 nonempty masks. The initial set contains one, and every pair shot on any mask leads to a set containing a mask. This finite certificate closes the last case. \hfill$\square$
+
+\section*{Authorship, AI-Agent Role, and Reproducibility Disclosure}
+\small
+Josh Roberts authored this work, defined the problem scope, exercised mathematical judgment and discrimination over candidate families, rejected incomplete boundary hypotheses (including the naive gap-only threshold refuted by the exceptional $(3,0)$ instance), and verified the final claims and release artifacts. Automated AI research assistants supported proof exploration, Lean~4.36.0 formalization, and independent verification scripting under mechanical oracle adjudication. Every formalized statement is checked directly by the Lean~4.36.0 kernel (\texttt{Init} only, zero Mathlib, zero \texttt{sorry}, zero \texttt{native\_decide}, strictly standard axioms \texttt{[propext, Classical.choice, Quot.sound]}) via \texttt{verify\_f2.py}, cross-checked by independent Python verifiers (\texttt{check\_expansion.py}, \texttt{boundary\_check.py}). The monotone hunter number corollary uses [1, Theorem~4] separately and is outside the Lean statement. This preprint has not undergone external peer review, makes no claim of resolving the general interval graph complexity question, and is archived alongside the full code and proofs under the repository's existing MIT License.
+
+\topic{References}
+[1] T. Dissaux, F. Fioravantes, H. Gahlawat and N. Nisse. \emph{Further results on the Hunters and Rabbit game through monotonicity}. Information and Computation 305 (2025), 105302; \texttt{arXiv:2309.16533}.
+\end{document}

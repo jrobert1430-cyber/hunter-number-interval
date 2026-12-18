@@ -2,6 +2,16 @@
 
 Standalone Lean 4.36.0 formalization (`Init` only — zero Mathlib, zero `sorry`, zero `native_decide`, strictly standard axioms `[propext, Classical.choice, Quot.sound]`) and zero-dependency Python verifier advancing the open problem of characterizing the non-monotone hunter number $h(G) \in \{\omega(G)-1, \omega(G)\}$ on interval and unit interval graphs (Dissaux, Fioravantes, Gahlawat & Nisse, *Information and Computation* 305 (2025), 105302, [`arXiv:2309.16533`](https://arxiv.org/abs/2309.16533), Section 4.1 Theorem 4 and Section 7).
 
+## Exact hunter number for the two-bridge family
+
+For $F_2(a,b)$ put a triangle at each end and a diamond in the middle, with bridges of $a,b$ edges. A zero-length bridge identifies its endpoints. Write $L=\max(a,b)$ and $S=\min(a,b)$.
+
+**Two hunters win exactly when $L\ge4$ and $L-S\ge3$.** Every other member requires three. The exceptional pair $(3,0)$ and its reflection explain why the gap alone is insufficient. Starting at $(n+2,n)$ for any $n\ge1$, subdivide the longer bridge once and the shorter one once. The hunter numbers are $3,2,3$, and the last graph starts the next iteration.
+
+[Manuscript (PDF)](paper/HunterF2.pdf) · [LaTeX source](paper/HunterF2.tex) · [Proof and strategy](HunterF2Proof.md) · [Lean classification](F2Classification.lean) · [Graph definition and winning sweep](F2Win.lean) · [Infinite losing bands](F2Loss.lean) · [Exceptional loss](F2Small.lean)
+
+The theorem `HunterNumberInterval.F2Win.classification` covers all natural $a,b,k$ under the original mandatory-move game and proves unit interval membership. The monotone hunter number corollary ($mh(F_2(a,b)) = 3$) relies separately on Dissaux, Fioravantes, Gahlawat & Nisse (*Information and Computation* 305 (2025), 105302, [`arXiv:2309.16533`](https://arxiv.org/abs/2309.16533), Theorem 4) and is outside the formal Lean statement. The general interval graph complexity question remains open in this work.
+
 ## Main Formalized Results (`HunterNumberInterval.lean`)
 
 1. **Exact Path-Power Phase Transition (`pathPower_phase_transition`):**
@@ -32,7 +42,25 @@ Standalone Lean 4.36.0 formalization (`Init` only — zero Mathlib, zero `sorry`
 
 ## Verification
 
+The F₂ build uses an empty temporary directory. The two independent searches reconstruct the graph by interval intersection, check 66 ordered pairs with at most 18 vertices, test 643,599 invariant cases and recover all 30 masks for the exceptional pair.
+
+```sh
+python3 verify_f2.py
+python3 check_expansion.py
+python3 boundary_check.py
+```
+
+Original results and small examples
+
 ```bash
 ELAN_TOOLCHAIN=leanprover/lean4:v4.36.0 lean -DwarningAsError=true HunterNumberInterval.lean
 python3 verify.py
 ```
+
+## Attribution, Assisted-Work Disclosure & License
+
+- **Author:** Josh Roberts (Independent Researcher, ORCID `0009-0005-6232-3934`).
+- **Prior Work:** Builds on the open problems and monotone characterization of Dissaux, Fioravantes, Gahlawat & Nisse (*Information and Computation* 305 (2025), 105302, [`arXiv:2309.16533`](https://arxiv.org/abs/2309.16533)).
+- **AI-Assisted Workflow Disclosure:** Automated AI research assistants supported proof exploration, Lean 4.36.0 formalization, and verification scripting under author direction and mechanical oracle adjudication (`verify/authorship_judgment.json`). This release has not undergone external peer review.
+- **Archival DOI:** Concept DOI `10.5281/zenodo.25108739` (see `CITATION.cff` and `.zenodo.json`).
+- **License:** MIT License (see `LICENSE`).

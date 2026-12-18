@@ -1,7 +1,9 @@
 {
-  "title": "Non-Monotone Hunter Number on Interval and Unit Interval Graphs: Exact Phase Transitions, Split Interval Graphs, and Universal Light-Cone Families",
+  "title": "Non-Monotone Hunter Number on Interval and Unit Interval Graphs: Exact F₂ Classification, Path-Power Phase Transitions, and Universal Light-Cone Families",
   "upload_type": "software",
-  "description": "Standalone Init-only Lean 4.36.0 proof and exact verifier establishing exact path-power phase transitions for non-monotone hunter number on interval and unit interval graphs, split interval characterizations, and universal light-cone families (advancing arXiv:2309.16533).",
+  "version": "2.0.0",
+  "publication_date": "2026-12-18",
+  "description": "Standalone Init-only Lean 4.36.0 formalization and zero-dependency Python verification suite establishing: (1) the exact non-monotone hunter number classification h(F₂(a,b)) = 2 iff max(a,b) >= 4 and |a-b| >= 3 (otherwise 3) for all natural bridge lengths a,b >= 0, including the exceptional (3,0) case and infinite 3->2->3 alternation under single bridge subdivisions while monotone hunter number stays 3 (using Dissaux et al., arXiv:2309.16533, Theorem 4); and (2) exact path-power phase transitions P_n^(w-1), split interval characterizations, and universal light-cone families F₁(w;a,b) showing no finite forbidden (induced) subgraph characterization on unit interval graphs. General interval graph complexity remains open in this work.",
   "creators": [
     {
       "name": "Roberts, Josh",
@@ -9,11 +11,13 @@
       "orcid": "0009-0005-6232-3934"
     }
   ],
-  "license": "MIT",
+  "license": "mit",
   "keywords": [
     "hunters and rabbit game",
+    "hunter number",
     "interval graphs",
     "unit interval graphs",
+    "bridge subdivision oscillation",
     "split graphs",
     "Lean 4"
   ]

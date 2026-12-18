@@ -1,0 +1,33 @@
+{
+  "item_id": "DOI-80",
+  "repository": "hunter-number-interval",
+  "release_version": "2.0.0",
+  "author": "Josh Roberts",
+  "orcid": "0009-0005-6232-3934",
+  "date": "2026-12-18",
+  "rejected_alternatives": [
+    "Rejected a naive gap-only characterization (L - S >= 3 without L >= 4) after exact BFS and the 30-mask Lean invariant showed F2(3,0) and F2(0,3) lose against 2 hunters.",
+    "Rejected conflating monotone clearing semantics (Dissaux et al., arXiv:2309.16533) with unrestricted mandatory-move semantics inside the Lean statement; kept the monotone corollary explicitly external and attributed to Dissaux et al. Theorem 4.",
+    "Rejected claiming resolution of general interval graph hunter-number complexity; restricted all claims strictly to the proved F2(a,b), F1(w;a,b), path-power, and split-interval families."
+  ],
+  "caught_failure_modes": [
+    "Caught that earlier draft manuscripts omitted author bylines and carried internal review wording; replaced with attributed paper/HunterF2.tex and paper/HunterF2.pdf.",
+    "Caught 14+ untracked compiled scratch C binaries and intermediate dev probes in the working tree; excluded via .gitignore and explicit release staging.",
+    "Caught boundary-case edge transitions at t=4,5,6 during the b>0 retreat and verified the length-two arm edge case h=2 in both HunterF2Proof.md and Lean."
+  ],
+  "oracle_adjudication": {
+    "formal_kernel": "Lean 4.36.0 (Init-only, zero Mathlib, zero sorry, zero native_decide, axioms [propext, Classical.choice, Quot.sound])",
+    "independent_checks": [
+      "verify_f2.py",
+      "check_expansion.py",
+      "boundary_check.py",
+      "verify.py",
+      "lean -DwarningAsError=true HunterNumberInterval.lean"
+    ],
+    "manual_spot_checks": [
+      "Verified F2(3,0) exhausts 103 pre-shot states and 30 inclusion-minimal antichain masks match F2Small.lean exactly.",
+      "Verified shortest 22-round winning schedule on F2(4,1) and the 3 -> 2 -> 3 oscillation across (3,1), (4,1), (4,2).",
+      "Verified LICENSE file preserved verbatim (MIT License) with original permissions."
+    ]
+  }
+}
