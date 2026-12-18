@@ -2,7 +2,7 @@ cff-version: 1.2.0
 title: "Non-Monotone Hunter Number on Interval and Unit Interval Graphs: Exact F₂ Classification, Path-Power Phase Transitions, and Universal Light-Cone Families"
 message: "If you use this formal proof, manuscript, or verification artifact, please cite it as below."
 type: software
-version: "2.0.0"
+version: "2.1.0"
 doi: "10.5281/zenodo.25108739"
 repository-code: "https://github.com/jrobert1430-cyber/hunter-number-interval"
 authors:
